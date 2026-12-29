@@ -9,6 +9,9 @@ const energyMeter = document.querySelector("#energy-meter");
 const energyFill = document.querySelector("#energy-fill");
 const energyValue = document.querySelector("#energy-value");
 const energyStatus = document.querySelector("#energy-status");
+const energyInput = document.querySelector("#energy-input");
+const energyLoad = document.querySelector("#energy-load");
+const powerToggle = document.querySelector("#power-toggle");
 const desktopScene = document.querySelector(".foundry-art:not(.foundry-art-mobile)");
 const mobileScene = document.querySelector(".foundry-art-mobile");
 const operationNames = {
@@ -16,6 +19,9 @@ const operationNames = {
   "02": "BLACK GLASS",
   "03": "LAST LIGHT",
 };
+const energyCapacity = 100;
+const generationPerReceiver = 5;
+const furnaceLoad = 8;
 
 const requestedLevel = new URLSearchParams(window.location.search).get("level");
 const operationName = operationNames[requestedLevel] || operationNames["01"];
@@ -65,6 +71,7 @@ const lightingScenes = [
 let isManual = false;
 let isPaused = false;
 let isDragging = false;
+let isLoadActive = false;
 let position = 0.5;
 let mirrorAngle = 0;
 let dragStartY = 0;
@@ -73,6 +80,8 @@ let storedEnergy = 0;
 let lastFrameTime = 0;
 let lastChargingCount = -1;
 let lastDisplayedEnergy = -1;
+let lastDisplayedGeneration = -1;
+let lastDisplayedLoad = -1;
 
 if (requestedLevel && operationNames[requestedLevel]) {
   locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
@@ -210,30 +219,76 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
     });
   });
 
-  if (chargingCount > 0 && elapsedSeconds > 0) {
-    storedEnergy = Math.min(100, storedEnergy + chargingCount * elapsedSeconds * 5);
+  lastChargingCount = chargingCount;
+  const generationRate = chargingCount * generationPerReceiver;
+  const loadRate = isLoadActive ? furnaceLoad : 0;
+  const projectedEnergy = storedEnergy + (generationRate - loadRate) * elapsedSeconds;
+
+  if (isLoadActive && generationRate < furnaceLoad && projectedEnergy <= 0) {
+    isLoadActive = false;
+    storedEnergy = 0;
+    powerToggle.setAttribute("aria-pressed", "false");
+    powerToggle.textContent = "POWER FURNACE";
   }
 
-  const displayedEnergy = Math.floor(storedEnergy);
+  const activeLoadRate = isLoadActive ? furnaceLoad : 0;
+  if (elapsedSeconds > 0) {
+    storedEnergy = clamp(
+      storedEnergy + (generationRate - activeLoadRate) * elapsedSeconds,
+      0,
+      energyCapacity,
+    );
+  }
+
+  const displayedEnergy = Math.floor(storedEnergy * 10) / 10;
   if (displayedEnergy !== lastDisplayedEnergy) {
-    energyValue.textContent = `${displayedEnergy}%`;
-    energyMeter.setAttribute("aria-valuenow", String(displayedEnergy));
-    energyFill.style.width = `${displayedEnergy}%`;
+    energyValue.textContent = `${displayedEnergy.toFixed(1)} / ${energyCapacity} U`;
+    energyMeter.setAttribute("aria-valuenow", String(Math.round(displayedEnergy)));
+    energyFill.style.width = `${(displayedEnergy / energyCapacity) * 100}%`;
     lastDisplayedEnergy = displayedEnergy;
   }
 
-  const status = chargingCount > 0
-    ? storedEnergy >= 100
-      ? "ARRAY CHARGED"
-      : `COLLECTING · ${chargingCount} RECEIVER${chargingCount === 1 ? "" : "S"}`
-    : storedEnergy > 0
-      ? `ENERGY STORED · ${displayedEnergy}%`
-      : "ALIGN BEAM WITH A MOVING RECEIVER";
+  if (generationRate !== lastDisplayedGeneration) {
+    energyInput.textContent = `${generationRate.toFixed(1)} U/s`;
+    lastDisplayedGeneration = generationRate;
+  }
+
+  if (activeLoadRate !== lastDisplayedLoad) {
+    energyLoad.textContent = `${activeLoadRate.toFixed(1)} U/s`;
+    lastDisplayedLoad = activeLoadRate;
+  }
+
+  powerToggle.disabled =
+    !isLoadActive && storedEnergy <= 0 && generationRate < furnaceLoad;
+  powerToggle.setAttribute("aria-pressed", String(isLoadActive));
+
+  const status = isLoadActive
+    ? chargingCount > 0
+      ? `FURNACE POWERED · ${chargingCount} RECEIVER${chargingCount === 1 ? "" : "S"}`
+      : "FURNACE POWERED · DRAWING FROM RESERVE"
+    : chargingCount > 0
+      ? storedEnergy >= energyCapacity
+        ? "STORAGE FULL · REDIRECT BEAM"
+        : `COLLECTING · ${chargingCount} RECEIVER${chargingCount === 1 ? "" : "S"}`
+      : storedEnergy > 0
+        ? "RESERVE STORED · LOAD OFF"
+        : "ALIGN BEAM WITH A MOVING RECEIVER";
 
   if (energyStatus.textContent !== status) {
     energyStatus.textContent = status;
   }
 }
+
+powerToggle.addEventListener("click", () => {
+  if (isLoadActive) {
+    isLoadActive = false;
+  } else if (storedEnergy > 0 || lastChargingCount * generationPerReceiver >= furnaceLoad) {
+    isLoadActive = true;
+  }
+
+  powerToggle.textContent = isLoadActive ? "SHED FURNACE LOAD" : "POWER FURNACE";
+  powerToggle.setAttribute("aria-pressed", String(isLoadActive));
+});
 
 function setMirrorAngle(nextAngle) {
   mirrorAngle = clamp(nextAngle, -35, 35);

@@ -404,7 +404,7 @@ a:focus-visible {
   bottom: 110px;
   left: clamp(20px, 5vw, 78px);
   display: grid;
-  width: 206px;
+  width: 250px;
   gap: 8px;
   padding: 13px 15px;
   border: 1px solid rgb(200 218 207 / 18%);
@@ -461,6 +461,46 @@ a:focus-visible {
   color: #899794;
   font-size: 6px;
   letter-spacing: 0.11em;
+}
+
+.energy-flows {
+  display: flex;
+  justify-content: space-between;
+  color: #899794;
+  font-size: 6px;
+  letter-spacing: 0.08em;
+}
+
+.energy-flows strong {
+  margin-left: 4px;
+  color: var(--color-cyan);
+  font-size: 7px;
+  font-weight: 500;
+}
+
+.energy-flows span:last-child strong {
+  color: var(--color-amber);
+}
+
+.energy-readout > button {
+  min-height: 27px;
+  border: 1px solid rgb(255 177 95 / 46%);
+  background: rgb(255 177 95 / 6%);
+  color: var(--color-amber);
+  cursor: pointer;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+}
+
+.energy-readout > button:hover:not(:disabled) {
+  border-color: var(--color-amber);
+  background: rgb(255 177 95 / 14%);
+}
+
+.energy-readout > button:disabled {
+  border-color: rgb(200 218 207 / 14%);
+  color: #65716e;
+  cursor: not-allowed;
 }
 
 .environment-footer {
@@ -898,7 +938,7 @@ a:focus-visible {
   .energy-readout {
     bottom: 118px;
     left: 16px;
-    width: 174px;
+    width: 214px;
     gap: 7px;
     padding: 11px 12px;
   }
@@ -973,6 +1013,12 @@ a:focus-visible {
     bottom: 111px;
     transform: scale(0.86);
     transform-origin: bottom right;
+  }
+
+  .energy-readout {
+    top: 43%;
+    bottom: auto;
+    width: 196px;
   }
 
   .environment-footer {
