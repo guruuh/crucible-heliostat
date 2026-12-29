@@ -1,0 +1,373 @@
+:root {
+  color-scheme: dark;
+  --color-background: #101b1a;
+  --color-surface: #172523;
+  --color-text: #f1f0e8;
+  --color-muted: #a6b2a9;
+  --color-accent: #d4ef92;
+  --font-body: "Segoe UI", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+.site-header,
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 7vw;
+}
+
+.site-header {
+  border-bottom: 1px solid rgb(241 240 232 / 10%);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.wordmark-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgb(212 239 146 / 70%);
+  border-radius: 50%;
+  color: var(--color-accent);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.wordmark-light {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.phase-label,
+.phase-label span {
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.phase-label span {
+  margin-left: 14px;
+  color: var(--color-accent);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  min-height: min(690px, 78vh);
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  padding: 72px 12vw 100px;
+  overflow: hidden;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 580px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 25px;
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero-copy .eyebrow span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 14px rgb(212 239 146 / 60%);
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 24px;
+  font-family: var(--font-display);
+  font-size: clamp(46px, 6.2vw, 84px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+}
+
+h1 em {
+  color: var(--color-accent);
+  font-weight: 400;
+}
+
+.hero-description {
+  max-width: 410px;
+  margin-bottom: 30px;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgb(212 239 146 / 55%);
+  color: var(--color-accent);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.text-link span {
+  font-size: 17px;
+  transition: transform 160ms ease;
+}
+
+.text-link:hover span {
+  transform: translate(3px, 3px);
+}
+
+.orbital-art {
+  position: relative;
+  width: min(34vw, 410px);
+  aspect-ratio: 1;
+  justify-self: end;
+  border: 1px solid rgb(212 239 146 / 10%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(212 239 146 / 7%), transparent 60%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 36px, rgb(241 240 232 / 4%) 37px 38px);
+}
+
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgb(212 239 146 / 28%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-35deg);
+}
+
+.orbit-outer {
+  width: 116%;
+  height: 46%;
+}
+
+.orbit-inner {
+  width: 83%;
+  height: 31%;
+  transform: translate(-50%, -50%) rotate(34deg);
+}
+
+.sun {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 29%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #f6ffce, #d4ef92 47%, #9cba65);
+  box-shadow: 0 0 60px rgb(212 239 146 / 30%), 0 0 140px rgb(212 239 146 / 10%);
+  transform: translate(-50%, -50%);
+}
+
+.mirror {
+  position: absolute;
+  top: 20%;
+  right: 18%;
+  width: 11%;
+  height: 28%;
+  border: 1px solid rgb(241 240 232 / 65%);
+  background: linear-gradient(135deg, rgb(241 240 232 / 18%), rgb(212 239 146 / 4%));
+  transform: rotate(35deg) skewY(-12deg);
+}
+
+.art-caption {
+  position: absolute;
+  right: -10%;
+  bottom: 12%;
+  color: var(--color-muted);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.hero-index {
+  position: absolute;
+  right: 7vw;
+  bottom: 38px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--color-muted);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.hero-index span:first-child {
+  color: var(--color-accent);
+}
+
+.foundation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 8vw;
+  padding: 70px 12vw 64px;
+  border-top: 1px solid rgb(241 240 232 / 10%);
+  background: var(--color-surface);
+}
+
+.foundation .eyebrow {
+  margin-bottom: 14px;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.foundation > p {
+  max-width: 440px;
+  align-self: end;
+  margin-bottom: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.foundation-meta {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 28px;
+  margin-top: 22px;
+  color: var(--color-accent);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.site-footer {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .site-header,
+  .site-footer {
+    padding-right: 6vw;
+    padding-left: 6vw;
+  }
+
+  .phase-label {
+    font-size: 9px;
+  }
+
+  .phase-label span {
+    margin-left: 6px;
+  }
+
+  .hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 56px;
+    padding: 76px 9vw 92px;
+  }
+
+  .orbital-art {
+    width: min(68vw, 350px);
+    justify-self: center;
+  }
+
+  .art-caption {
+    right: -5%;
+  }
+
+  .hero-index {
+    right: 9vw;
+    bottom: 32px;
+  }
+
+  .foundation {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 56px 9vw;
+  }
+
+  .foundation-meta {
+    grid-column: auto;
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .wordmark {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .wordmark-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .phase-label span {
+    display: block;
+    margin: 4px 0 0;
+    text-align: right;
+  }
+
+  .foundation-meta {
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
