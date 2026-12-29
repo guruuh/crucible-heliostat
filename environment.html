@@ -585,15 +585,15 @@
         </div>
       </header>
 
-      <section class="stage-objectives" id="stage-objectives" aria-label="Ignition objectives" hidden>
+      <section class="stage-objectives" id="stage-objectives" aria-label="Stage objectives" hidden>
         <div class="stage-objectives-heading">
-          <span>IGNITION OBJECTIVES</span>
+          <span id="objective-heading">IGNITION OBJECTIVES</span>
           <output id="objective-count" aria-live="polite">0 / 3 COMPLETE</output>
         </div>
         <ol class="objective-steps">
-          <li id="objective-charge"><span>01</span><strong>CHARGE 50 U</strong></li>
-          <li id="objective-power"><span>02</span><strong>POWER FURNACE</strong></li>
-          <li id="objective-flow"><span>03</span><strong>FLOW <span id="flow-hold-progress">0 / 15 SEC</span></strong></li>
+          <li id="objective-charge"><span>01</span><strong id="objective-charge-label">CHARGE 50 U</strong></li>
+          <li id="objective-power"><span>02</span><strong id="objective-power-label">POWER FURNACE</strong></li>
+          <li id="objective-flow"><span>03</span><strong><span id="objective-flow-label">FLOW</span> <span id="objective-hold-progress">0 / 15 SEC</span></strong></li>
         </ol>
       </section>
 
@@ -675,12 +675,12 @@
             <output id="mirror-angle-value" for="mirror-angle">0°</output>
           </label>
           <input id="mirror-angle" type="range" min="-35" max="35" step="1" value="0" aria-label="Mirror angle">
-          <span class="environment-build">FOUNDRY SYSTEMS <span>13 / 13</span></span>
+          <span class="environment-build">FOUNDRY SYSTEMS <span>14 / 14</span></span>
         </section>
       </footer>
 
       <dialog class="stage-complete-dialog" id="stage-complete-dialog" aria-labelledby="stage-complete-title" aria-describedby="stage-complete-description">
-        <p class="stage-complete-kicker">OPERATION 01 // COMPLETE</p>
+        <p class="stage-complete-kicker" id="stage-complete-kicker">OPERATION 01 // COMPLETE</p>
         <h2 id="stage-complete-title">IGNITION COMPLETE</h2>
         <p id="stage-complete-description">The furnace is stable and slag is flowing. The outer foundry is secure.</p>
         <div class="stage-complete-actions">

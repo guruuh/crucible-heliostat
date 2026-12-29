@@ -19,12 +19,19 @@ const gravityProgress = [...document.querySelectorAll(".gravity-progress > span"
 const slagTemperatureReadout = document.querySelector("#slag-temperature");
 const slagStatus = document.querySelector("#slag-status");
 const stageObjectives = document.querySelector("#stage-objectives");
+const objectiveHeading = document.querySelector("#objective-heading");
 const objectiveCount = document.querySelector("#objective-count");
 const objectiveCharge = document.querySelector("#objective-charge");
 const objectivePower = document.querySelector("#objective-power");
 const objectiveFlow = document.querySelector("#objective-flow");
-const flowHoldProgress = document.querySelector("#flow-hold-progress");
+const objectiveChargeLabel = document.querySelector("#objective-charge-label");
+const objectivePowerLabel = document.querySelector("#objective-power-label");
+const objectiveFlowLabel = document.querySelector("#objective-flow-label");
+const objectiveHoldProgress = document.querySelector("#objective-hold-progress");
 const stageCompleteDialog = document.querySelector("#stage-complete-dialog");
+const stageCompleteKicker = document.querySelector("#stage-complete-kicker");
+const stageCompleteTitle = document.querySelector("#stage-complete-title");
+const stageCompleteDescription = document.querySelector("#stage-complete-description");
 const replayLevelButton = document.querySelector("#replay-level");
 const desktopScene = document.querySelector(".foundry-art:not(.foundry-art-mobile)");
 const mobileScene = document.querySelector(".foundry-art-mobile");
@@ -37,6 +44,8 @@ const requestedLevel = new URLSearchParams(window.location.search).get("level");
 const activeLevel = operationNames[requestedLevel] ? requestedLevel : "01";
 const operationName = operationNames[activeLevel];
 const isBeginnerStage = activeLevel === "01";
+const isDualCollectionStage = activeLevel === "02";
+const hasStageObjectives = isBeginnerStage || isDualCollectionStage;
 const energyCapacity = 100;
 const startingEnergy = isBeginnerStage ? 35 : 0;
 const generationPerReceiver = isBeginnerStage ? 7 : 5;
@@ -50,6 +59,8 @@ const slagTemperatureLimit = 1600;
 const gravityDirections = ["DOWN", "LEFT", "UP", "RIGHT"];
 const energyObjectiveTarget = 50;
 const flowHoldTarget = 15;
+const dualEnergyObjectiveTarget = 60;
+const dualInputHoldTarget = 12;
 
 const locationTitle = document.querySelector(".location-card h1");
 const locationCoordinate = document.querySelector(".location-coordinate");
@@ -103,6 +114,8 @@ let isLoadActive = false;
 let isSlagBlocked = false;
 let hasChargedEnergy = false;
 let hasPoweredFurnace = false;
+let hasCollectedDual = false;
+let hasBankedDualEnergy = false;
 let isStageComplete = false;
 let gravityActions = 0;
 let gravityIndex = 0;
@@ -113,6 +126,7 @@ let dragStartAngle = 0;
 let storedEnergy = startingEnergy;
 let currentSlagTemperature = 1284;
 let stableFlowSeconds = 0;
+let stableDualInputSeconds = 0;
 let lastFrameTime = 0;
 let lastChargingCount = -1;
 let lastDisplayedEnergy = -1;
@@ -121,11 +135,19 @@ let lastDisplayedLoad = -1;
 let lastDisplayedSlagTemperature = -1;
 let lastDisplayedFlowSeconds = -1;
 let lastDisplayedObjectiveCount = -1;
+let lastDisplayedDualInputSeconds = -1;
 
 locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
 locationCoordinate.textContent = `N 37° 14' 08" / ARRAY LEVEL ${activeLevel}`;
-stageBriefing.hidden = !isBeginnerStage;
-stageObjectives.hidden = !isBeginnerStage;
+stageBriefing.hidden = !hasStageObjectives;
+stageObjectives.hidden = !hasStageObjectives;
+if (isDualCollectionStage) {
+  objectiveHeading.textContent = "BLACK GLASS // DUAL ARRAY";
+  objectiveChargeLabel.textContent = "2 RECEIVERS";
+  objectivePowerLabel.textContent = `BANK ${dualEnergyObjectiveTarget} U`;
+  objectiveFlowLabel.textContent = "DUAL HOLD";
+  objectiveHoldProgress.textContent = `0 / ${dualInputHoldTarget} SEC`;
+}
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
@@ -367,6 +389,8 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
         : `COLLECTING · ${chargingCount} RECEIVER${chargingCount === 1 ? "" : "S"}`
       : storedEnergy > 0
         ? "RESERVE STORED · LOAD OFF"
+        : isDualCollectionStage
+          ? "ALIGN BEAM WITH TWO RECEIVERS"
         : "ALIGN BEAM WITH A MOVING RECEIVER";
 
   if (energyStatus.textContent !== status) {
@@ -377,52 +401,96 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
 }
 
 function updateStageBriefing(chargingCount) {
-  if (!isBeginnerStage) {
+  if (!hasStageObjectives) {
     return;
   }
 
-  const message = isSlagBlocked
-    ? "SLAG BLOCKED. KEEP THE FURNACE POWERED UNTIL FLOW RECOVERS."
-    : isLoadActive
-      ? "FURNACE POWERED. ONE ALIGNED RECEIVER CAN SUSTAIN THIS LOAD."
-      : chargingCount > 0
-        ? "SOLAR ENERGY COLLECTING. POWER THE FURNACE TO SLOW COOLING."
-        : storedEnergy >= 20
-          ? "BEGINNER BRIEF. START WITH 35 U; POWER THE FURNACE TO HOLD FLOW."
-          : "ALIGN SUNLIGHT WITH A RECEIVER TO RECHARGE THE FURNACE.";
+  const message = isDualCollectionStage
+    ? isSlagBlocked
+      ? "SLAG BLOCKED. RESTORE POWER AND HOLD TWO RECEIVERS TOGETHER."
+      : isLoadActive
+        ? chargingCount >= 2
+          ? `DUAL INPUT LOCKED. HOLD FOR ${Math.max(0, Math.ceil(dualInputHoldTarget - stableDualInputSeconds))} MORE SEC.`
+          : "DUAL INPUT LOST. REALIGN THE BEAM WITH TWO RECEIVERS."
+        : chargingCount >= 2
+          ? storedEnergy >= dualEnergyObjectiveTarget
+            ? "DUAL ARRAY LOCKED. POWER THE FURNACE TO BEGIN THE HOLD."
+            : `DUAL ARRAY LOCKED. BANK ${dualEnergyObjectiveTarget} U BEFORE POWERING.`
+          : "DUAL COLLECTION REQUIRED. ALIGN THE BEAM WITH TWO RECEIVERS AT ONCE."
+    : isSlagBlocked
+      ? "SLAG BLOCKED. KEEP THE FURNACE POWERED UNTIL FLOW RECOVERS."
+      : isLoadActive
+        ? "FURNACE POWERED. ONE ALIGNED RECEIVER CAN SUSTAIN THIS LOAD."
+        : chargingCount > 0
+          ? "SOLAR ENERGY COLLECTING. POWER THE FURNACE TO SLOW COOLING."
+          : storedEnergy >= 20
+            ? "BEGINNER BRIEF. START WITH 35 U; POWER THE FURNACE TO HOLD FLOW."
+            : "ALIGN SUNLIGHT WITH A RECEIVER TO RECHARGE THE FURNACE.";
 
   if (stageBriefing.textContent !== message) {
     stageBriefing.textContent = message;
   }
 }
 
-function updateBeginnerObjectives(elapsedSeconds) {
-  if (!isBeginnerStage || isStageComplete) {
+function updateStageObjectives(elapsedSeconds, chargingCount) {
+  if (!hasStageObjectives || isStageComplete) {
     return;
   }
 
-  if (storedEnergy >= energyObjectiveTarget) {
-    hasChargedEnergy = true;
-  }
-  if (isLoadActive) {
-    hasPoweredFurnace = true;
+  let objectiveStates;
+  let holdSeconds;
+  let holdTarget;
+  if (isBeginnerStage) {
+    if (storedEnergy >= energyObjectiveTarget) {
+      hasChargedEnergy = true;
+    }
+    if (isLoadActive) {
+      hasPoweredFurnace = true;
+    }
+
+    const stableFlow =
+      hasChargedEnergy &&
+      hasPoweredFurnace &&
+      isLoadActive &&
+      !isSlagBlocked &&
+      currentSlagTemperature > slagWarningTemperature;
+    stableFlowSeconds = stableFlow
+      ? Math.min(flowHoldTarget, stableFlowSeconds + elapsedSeconds)
+      : 0;
+    objectiveStates = [
+      { element: objectiveCharge, complete: hasChargedEnergy },
+      { element: objectivePower, complete: hasPoweredFurnace },
+      { element: objectiveFlow, complete: stableFlowSeconds >= flowHoldTarget },
+    ];
+    holdSeconds = stableFlowSeconds;
+    holdTarget = flowHoldTarget;
+  } else {
+    if (chargingCount >= 2) {
+      hasCollectedDual = true;
+    }
+    if (storedEnergy >= dualEnergyObjectiveTarget) {
+      hasBankedDualEnergy = true;
+    }
+
+    const stableDualInput =
+      hasCollectedDual &&
+      hasBankedDualEnergy &&
+      isLoadActive &&
+      chargingCount >= 2 &&
+      !isSlagBlocked &&
+      currentSlagTemperature > slagWarningTemperature;
+    stableDualInputSeconds = stableDualInput
+      ? Math.min(dualInputHoldTarget, stableDualInputSeconds + elapsedSeconds)
+      : 0;
+    objectiveStates = [
+      { element: objectiveCharge, complete: hasCollectedDual },
+      { element: objectivePower, complete: hasBankedDualEnergy },
+      { element: objectiveFlow, complete: stableDualInputSeconds >= dualInputHoldTarget },
+    ];
+    holdSeconds = stableDualInputSeconds;
+    holdTarget = dualInputHoldTarget;
   }
 
-  const stableFlow =
-    hasChargedEnergy &&
-    hasPoweredFurnace &&
-    isLoadActive &&
-    !isSlagBlocked &&
-    currentSlagTemperature > slagWarningTemperature;
-  stableFlowSeconds = stableFlow
-    ? Math.min(flowHoldTarget, stableFlowSeconds + elapsedSeconds)
-    : 0;
-
-  const objectiveStates = [
-    { element: objectiveCharge, complete: hasChargedEnergy },
-    { element: objectivePower, complete: hasPoweredFurnace },
-    { element: objectiveFlow, complete: stableFlowSeconds >= flowHoldTarget },
-  ];
   const completedCount = objectiveStates.filter(({ complete }) => complete).length;
   if (completedCount !== lastDisplayedObjectiveCount) {
     objectiveCount.textContent = `${completedCount} / 3 COMPLETE`;
@@ -440,15 +508,23 @@ function updateBeginnerObjectives(elapsedSeconds) {
     }
   });
 
-  const displayedFlowSeconds = Math.floor(stableFlowSeconds);
-  if (displayedFlowSeconds !== lastDisplayedFlowSeconds) {
-    flowHoldProgress.textContent =
-      `${displayedFlowSeconds} / ${flowHoldTarget} SEC`;
-    lastDisplayedFlowSeconds = displayedFlowSeconds;
+  const displayedHoldSeconds = Math.floor(holdSeconds);
+  if (isBeginnerStage && displayedHoldSeconds !== lastDisplayedFlowSeconds) {
+    objectiveHoldProgress.textContent = `${displayedHoldSeconds} / ${holdTarget} SEC`;
+    lastDisplayedFlowSeconds = displayedHoldSeconds;
+  } else if (isDualCollectionStage && displayedHoldSeconds !== lastDisplayedDualInputSeconds) {
+    objectiveHoldProgress.textContent = `${displayedHoldSeconds} / ${holdTarget} SEC`;
+    lastDisplayedDualInputSeconds = displayedHoldSeconds;
   }
 
   if (completedCount === objectiveStates.length) {
     isStageComplete = true;
+    stageCompleteKicker.textContent = `OPERATION ${activeLevel} // COMPLETE`;
+    stageCompleteTitle.textContent = `${operationName} COMPLETE`;
+    stageCompleteDescription.textContent = isDualCollectionStage
+      ? "Both solar receivers are synchronized and the Ashen Basin is stable."
+      : "The furnace is stable and slag is flowing. The outer foundry is secure.";
+    replayLevelButton.textContent = `REPLAY ${operationName}`;
     stageCompleteDialog.showModal();
   }
 }
@@ -660,7 +736,7 @@ function animateSunlight(timestamp) {
   lastFrameTime = timestamp;
   updateCollectedEnergy(sceneStates, elapsedSeconds);
   updateSlagSystem(elapsedSeconds);
-  updateBeginnerObjectives(elapsedSeconds);
+  updateStageObjectives(elapsedSeconds, lastChargingCount);
   window.requestAnimationFrame(animateSunlight);
 }
 
