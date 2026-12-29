@@ -53,6 +53,12 @@ a:focus-visible {
   background: #131d20;
 }
 
+.game-paused *,
+.game-paused *::before,
+.game-paused *::after {
+  animation-play-state: paused !important;
+}
+
 .foundry-art,
 .scene-wash {
   position: absolute;
@@ -655,6 +661,48 @@ a:focus-visible {
 }
 
 .energy-readout > button:disabled {
+  border-color: rgb(200 218 207 / 14%);
+  color: #65716e;
+  cursor: not-allowed;
+}
+
+.game-controls-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-muted);
+  font-size: 6px;
+  letter-spacing: 0.12em;
+}
+
+.game-controls-heading output {
+  color: var(--color-cyan);
+}
+
+.game-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.game-controls button {
+  min-width: 0;
+  min-height: 25px;
+  padding: 0 4px;
+  border: 1px solid rgb(255 177 95 / 42%);
+  background: rgb(255 177 95 / 5%);
+  color: var(--color-amber);
+  cursor: pointer;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+}
+
+.game-controls button:hover:not(:disabled) {
+  border-color: var(--color-amber);
+  background: rgb(255 177 95 / 14%);
+}
+
+.game-controls button:disabled {
   border-color: rgb(200 218 207 / 14%);
   color: #65716e;
   cursor: not-allowed;

@@ -13,7 +13,7 @@
     <script src="js/environment.js" defer></script>
   </head>
   <body>
-    <main class="foundry" id="foundry" data-gravity="down">
+    <main class="foundry game-paused" id="foundry" data-gravity="down">
       <svg
         class="foundry-art"
         viewBox="0 0 1600 900"
@@ -660,6 +660,15 @@
           <span>FURNACE <strong id="energy-load">0.0 U/s</strong></span>
         </div>
         <button id="power-toggle" type="button" aria-pressed="false" disabled>POWER FURNACE</button>
+        <div class="game-controls-heading">
+          <span>SIMULATION</span>
+          <output id="game-state" aria-live="polite">READY</output>
+        </div>
+        <div class="game-controls" role="group" aria-label="Game controls">
+          <button id="game-start" type="button" aria-label="Start game">START</button>
+          <button id="game-pause" type="button" aria-label="Pause game" disabled>PAUSE</button>
+          <button id="game-reset" type="button" aria-label="Reset current level">RESET</button>
+        </div>
       </section>
 
       <footer class="environment-footer">

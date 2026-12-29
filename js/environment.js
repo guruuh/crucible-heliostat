@@ -1,6 +1,10 @@
 "use strict";
 
 const foundry = document.querySelector("#foundry");
+const gameStartButton = document.querySelector("#game-start");
+const gamePauseButton = document.querySelector("#game-pause");
+const gameResetButton = document.querySelector("#game-reset");
+const gameStateReadout = document.querySelector("#game-state");
 const collectorToggle = document.querySelector("#collector-toggle");
 const collectorState = document.querySelector("#collector-state");
 const effectsToggle = document.querySelector("#effects-toggle");
@@ -131,6 +135,8 @@ const lightingScenes = [
 ];
 let isManual = false;
 let isPaused = false;
+let isGamePaused = true;
+let hasGameStarted = false;
 let isDragging = false;
 let isLoadActive = false;
 let isSlagBlocked = false;
@@ -324,6 +330,60 @@ effectsToggle.addEventListener("click", async () => {
 function isMobileLayout() {
   return window.matchMedia("(max-width: 760px)").matches;
 }
+
+function updateGameControls() {
+  const isComplete = isStageComplete;
+  gameStartButton.disabled = !isGamePaused || isComplete;
+  gamePauseButton.disabled = isGamePaused || isComplete;
+  gameStartButton.textContent = hasGameStarted ? "RESUME" : "START";
+  gameStartButton.setAttribute(
+    "aria-label",
+    hasGameStarted ? "Resume game" : "Start game",
+  );
+  gameStateReadout.textContent = isComplete
+    ? "COMPLETE"
+    : isGamePaused
+      ? hasGameStarted
+        ? "PAUSED"
+        : "READY"
+      : "RUNNING";
+  collectorToggle.disabled = isGamePaused || isComplete;
+  mirrorAngleInput.disabled = isGamePaused || isComplete;
+  powerToggle.disabled =
+    isGamePaused ||
+    isComplete ||
+    (!isLoadActive &&
+      storedEnergy <= 0 &&
+      lastChargingCount * generationPerReceiver < getFurnaceLoadRate());
+}
+
+function setGamePaused(shouldPause) {
+  const nextPausedState = shouldPause || isStageComplete;
+  if (isGamePaused === nextPausedState) {
+    updateGameControls();
+    return;
+  }
+
+  isGamePaused = nextPausedState;
+  if (isGamePaused) {
+    heldSteeringKeys.clear();
+    collectorVelocity = 0;
+    isDragging = false;
+  } else {
+    hasGameStarted = true;
+    lastFrameTime = 0;
+  }
+
+  foundry.classList.toggle("game-paused", isGamePaused);
+  updateGameControls();
+  updateControlReadout();
+}
+
+gameStartButton.addEventListener("click", () => setGamePaused(false));
+gamePauseButton.addEventListener("click", () => setGamePaused(true));
+gameResetButton.addEventListener("click", () => window.location.reload());
+updateGameControls();
+updateControlReadout();
 
 function updateGravityReadout() {
   const direction = gravityDirections[gravityIndex];
@@ -598,7 +658,9 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
   }
 
   powerToggle.disabled =
-    !isLoadActive && storedEnergy <= 0 && generationRate < getFurnaceLoadRate();
+    isGamePaused ||
+    isStageComplete ||
+    (!isLoadActive && storedEnergy <= 0 && generationRate < getFurnaceLoadRate());
   powerToggle.setAttribute("aria-pressed", String(isLoadActive));
 
   const status = isLoadActive
@@ -748,6 +810,7 @@ function updateStageObjectives(elapsedSeconds, chargingCount) {
 
   if (completedCount === objectiveStates.length) {
     isStageComplete = true;
+    setGamePaused(true);
     stageCompleteKicker.textContent = `OPERATION ${activeLevel} // COMPLETE`;
     stageCompleteTitle.textContent = `${operationName} COMPLETE`;
     stageCompleteDescription.textContent = isCoreStage
@@ -794,6 +857,16 @@ function setMirrorAngle(nextAngle) {
 }
 
 function updateControlReadout() {
+  if (isGamePaused) {
+    collectorState.textContent = "HOLDING";
+    collectorToggle.textContent = "GAME PAUSED";
+    collectorToggle.setAttribute(
+      "aria-label",
+      "Collector movement paused with the game",
+    );
+    return;
+  }
+
   if (isManual) {
     collectorState.textContent = "MANUAL CONTROL";
     collectorToggle.textContent = "ENABLE AUTOPILOT ↻";
@@ -952,6 +1025,10 @@ mirrorAngleInput.addEventListener("change", registerPlayerAction);
 
 [desktopScene, mobileScene].forEach((scene) => {
   scene.addEventListener("pointerdown", (event) => {
+    if (isGamePaused || isStageComplete) {
+      return;
+    }
+
     if (event.pointerType === "mouse" && event.button !== 0) {
       return;
     }
@@ -985,6 +1062,10 @@ mirrorAngleInput.addEventListener("change", registerPlayerAction);
 });
 
 window.addEventListener("keydown", (event) => {
+  if (isGamePaused || isStageComplete) {
+    return;
+  }
+
   const target = event.target;
   if (
     target instanceof HTMLElement &&
@@ -1058,7 +1139,8 @@ window.addEventListener("resize", () => {
 
 setMirrorAngle(isBeginnerStage && !isMobileLayout() ? -19 : 0);
 function animateSunlight(timestamp) {
-  if (isStageComplete) {
+  if (isGamePaused || isStageComplete) {
+    lastFrameTime = timestamp;
     window.requestAnimationFrame(animateSunlight);
     return;
   }
