@@ -169,6 +169,40 @@ a:focus-visible {
   animation: energy-patrol-gamma 17s ease-in-out -8s infinite alternate;
 }
 
+.track-belt {
+  fill: none;
+  stroke: #e0b36f;
+  stroke-width: 2;
+  stroke-dasharray: 3 15;
+  stroke-linecap: round;
+  opacity: 0.78;
+  animation: track-tread-forward 1.15s linear infinite;
+}
+
+.track-belt-beta {
+  animation-duration: 1.45s;
+  animation-direction: reverse;
+}
+
+.track-belt-gamma {
+  animation-duration: 1.7s;
+}
+
+.track-wheel-spokes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: track-wheel-rotation 1.8s linear infinite;
+}
+
+.track-wheel-beta .track-wheel-spokes {
+  animation-duration: 2.2s;
+  animation-direction: reverse;
+}
+
+.track-wheel-gamma .track-wheel-spokes {
+  animation-duration: 2.6s;
+}
+
 .mobile-energy-collector-alpha {
   animation: mobile-energy-patrol-alpha 8s ease-in-out infinite alternate;
 }
@@ -778,6 +812,18 @@ a:focus-visible {
 
   to {
     transform: translateX(32px);
+  }
+}
+
+@keyframes track-tread-forward {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@keyframes track-wheel-rotation {
+  to {
+    transform: rotate(360deg);
   }
 }
 

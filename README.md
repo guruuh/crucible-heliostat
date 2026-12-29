@@ -1,6 +1,6 @@
 # Crucible Heliostat
 
-Phases 2–8 build a futuristic industrial main menu and a detailed, animated 2D
+Phases 2–9 build a futuristic industrial main menu and a detailed, animated 2D
 foundry environment with keyboard and mouse controls, a reactive sunlight
 system, moving energy collectors, and an energy-management loop. The project
 uses plain HTML, CSS, JavaScript, and inline SVG, with no build step or package
@@ -17,6 +17,8 @@ when the reflected beam reaches them. The HUD tracks the 100-unit energy bank,
 solar input, and furnace power draw; the furnace load can be enabled or shed,
 and automatically shuts off when its reserve cannot cover demand. The HUD can
 also return the collector to autopilot.
+Receiver rails now show independently moving chain treads and spinning drive
+rollers in both desktop and portrait scenes.
 
 ## Project structure
 
