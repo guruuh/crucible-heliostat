@@ -1,6 +1,6 @@
 # Crucible Heliostat
 
-Phases 2–15 build a futuristic industrial main menu and a detailed, animated 2D
+Phases 2–17 build a futuristic industrial main menu and a detailed, animated 2D
 foundry environment with keyboard and mouse controls, a reactive sunlight
 system, moving energy collectors, and an energy-management loop. The project
 uses plain HTML, CSS, JavaScript, and inline SVG, with no build step or package
@@ -37,7 +37,10 @@ both receivers for 12 seconds. Its objective tracker and completion dialog are
 specific to the selected operation; Level 01 keeps its original objectives.
 Level 03, LAST LIGHT, raises the bank target to 70 units and requires a
 15-second powered dual-input hold, with its own core briefing and completion
-dialog.
+dialog. A repeating core-arc hazard gives a four-second warning before adding
+4 U/s to the furnace load for five seconds; the receiver tracks flash during
+the surge. Keep an energy reserve to prevent the extra draw from shedding
+furnace power and interrupting the hold.
 
 ## Project structure
 

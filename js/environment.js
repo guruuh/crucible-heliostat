@@ -63,6 +63,10 @@ const energyObjectiveTarget = 50;
 const flowHoldTarget = 15;
 const collectionEnergyTarget = isCoreStage ? 70 : 60;
 const collectionHoldTarget = isCoreStage ? 15 : 12;
+const coreArcCycleSeconds = 22;
+const coreArcWarningStartSeconds = 13;
+const coreArcActiveStartSeconds = 17;
+const coreArcExtraLoad = 4;
 
 const locationTitle = document.querySelector(".location-card h1");
 const locationCoordinate = document.querySelector(".location-coordinate");
@@ -114,6 +118,8 @@ let isPaused = false;
 let isDragging = false;
 let isLoadActive = false;
 let isSlagBlocked = false;
+let isCoreArcWarning = false;
+let isCoreArcActive = false;
 let hasChargedEnergy = false;
 let hasPoweredFurnace = false;
 let hasCollectedDual = false;
@@ -129,6 +135,8 @@ let storedEnergy = startingEnergy;
 let currentSlagTemperature = 1284;
 let stableFlowSeconds = 0;
 let stableDualInputSeconds = 0;
+let coreArcElapsedSeconds = 0;
+let coreArcSecondsUntilBurst = 0;
 let lastFrameTime = 0;
 let lastChargingCount = -1;
 let lastDisplayedEnergy = -1;
@@ -306,6 +314,29 @@ function updateSunlight() {
   return lightingScenes.map(updateSceneLighting);
 }
 
+function updateCoreArcHazard(elapsedSeconds) {
+  if (!isCoreStage) {
+    return;
+  }
+
+  coreArcElapsedSeconds =
+    (coreArcElapsedSeconds + elapsedSeconds) % coreArcCycleSeconds;
+  isCoreArcWarning =
+    coreArcElapsedSeconds >= coreArcWarningStartSeconds &&
+    coreArcElapsedSeconds < coreArcActiveStartSeconds;
+  isCoreArcActive = coreArcElapsedSeconds >= coreArcActiveStartSeconds;
+  coreArcSecondsUntilBurst = isCoreArcWarning
+    ? Math.ceil(coreArcActiveStartSeconds - coreArcElapsedSeconds)
+    : 0;
+
+  foundry.classList.toggle("core-arc-warning", isCoreArcWarning);
+  foundry.classList.toggle("core-arc-active", isCoreArcActive);
+}
+
+function getFurnaceLoadRate() {
+  return furnaceLoad + (isCoreArcActive ? coreArcExtraLoad : 0);
+}
+
 function updateCollectedEnergy(sceneStates, elapsedSeconds) {
   let chargingCount = 0;
   const activeScene = isMobileLayout() ? mobileScene : desktopScene;
@@ -342,17 +373,17 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
 
   lastChargingCount = chargingCount;
   const generationRate = chargingCount * generationPerReceiver;
-  const loadRate = isLoadActive ? furnaceLoad : 0;
+  const loadRate = isLoadActive ? getFurnaceLoadRate() : 0;
   const projectedEnergy = storedEnergy + (generationRate - loadRate) * elapsedSeconds;
 
-  if (isLoadActive && generationRate < furnaceLoad && projectedEnergy <= 0) {
+  if (isLoadActive && generationRate < loadRate && projectedEnergy <= 0) {
     isLoadActive = false;
     storedEnergy = 0;
     powerToggle.setAttribute("aria-pressed", "false");
     powerToggle.textContent = "POWER FURNACE";
   }
 
-  const activeLoadRate = isLoadActive ? furnaceLoad : 0;
+  const activeLoadRate = isLoadActive ? getFurnaceLoadRate() : 0;
   if (elapsedSeconds > 0) {
     storedEnergy = clamp(
       storedEnergy + (generationRate - activeLoadRate) * elapsedSeconds,
@@ -380,7 +411,7 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
   }
 
   powerToggle.disabled =
-    !isLoadActive && storedEnergy <= 0 && generationRate < furnaceLoad;
+    !isLoadActive && storedEnergy <= 0 && generationRate < getFurnaceLoadRate();
   powerToggle.setAttribute("aria-pressed", String(isLoadActive));
 
   const status = isLoadActive
@@ -409,27 +440,34 @@ function updateStageBriefing(chargingCount) {
     return;
   }
 
-  const message = hasCollectionChallenge
-    ? isSlagBlocked
-      ? "SLAG BLOCKED. RESTORE POWER AND HOLD TWO RECEIVERS TOGETHER."
-      : isLoadActive
-        ? chargingCount >= 2
-          ? `${isCoreStage ? "CORE" : "DUAL"} INPUT LOCKED. HOLD FOR ${Math.max(0, Math.ceil(collectionHoldTarget - stableDualInputSeconds))} MORE SEC.`
-          : `${isCoreStage ? "CORE" : "DUAL"} INPUT LOST. REALIGN THE BEAM WITH TWO RECEIVERS.`
-        : chargingCount >= 2
-          ? storedEnergy >= collectionEnergyTarget
-            ? `${isCoreStage ? "CORE ARRAY" : "DUAL ARRAY"} LOCKED. POWER THE FURNACE TO BEGIN THE HOLD.`
-            : `${isCoreStage ? "CORE ARRAY" : "DUAL ARRAY"} LOCKED. BANK ${collectionEnergyTarget} U BEFORE POWERING.`
-          : `${isCoreStage ? "CORE" : "DUAL"} COLLECTION REQUIRED. ALIGN THE BEAM WITH TWO RECEIVERS AT ONCE.`
-    : isSlagBlocked
-      ? "SLAG BLOCKED. KEEP THE FURNACE POWERED UNTIL FLOW RECOVERS."
-      : isLoadActive
-        ? "FURNACE POWERED. ONE ALIGNED RECEIVER CAN SUSTAIN THIS LOAD."
-        : chargingCount > 0
-          ? "SOLAR ENERGY COLLECTING. POWER THE FURNACE TO SLOW COOLING."
-          : storedEnergy >= 20
-            ? "BEGINNER BRIEF. START WITH 35 U; POWER THE FURNACE TO HOLD FLOW."
-            : "ALIGN SUNLIGHT WITH A RECEIVER TO RECHARGE THE FURNACE.";
+  const hazardMessage = isCoreArcActive
+    ? `CORE ARC ACTIVE. POWERED LOAD +${coreArcExtraLoad} U/S.`
+    : isCoreArcWarning
+      ? `CORE ARC IN ${coreArcSecondsUntilBurst} SEC. BUILD ENERGY RESERVE.`
+      : null;
+  const message = hazardMessage ?? (
+    hasCollectionChallenge
+      ? isSlagBlocked
+        ? "SLAG BLOCKED. RESTORE POWER AND HOLD TWO RECEIVERS TOGETHER."
+        : isLoadActive
+          ? chargingCount >= 2
+            ? `${isCoreStage ? "CORE" : "DUAL"} INPUT LOCKED. HOLD FOR ${Math.max(0, Math.ceil(collectionHoldTarget - stableDualInputSeconds))} MORE SEC.`
+            : `${isCoreStage ? "CORE" : "DUAL"} INPUT LOST. REALIGN THE BEAM WITH TWO RECEIVERS.`
+          : chargingCount >= 2
+            ? storedEnergy >= collectionEnergyTarget
+              ? `${isCoreStage ? "CORE ARRAY" : "DUAL ARRAY"} LOCKED. POWER THE FURNACE TO BEGIN THE HOLD.`
+              : `${isCoreStage ? "CORE ARRAY" : "DUAL ARRAY"} LOCKED. BANK ${collectionEnergyTarget} U BEFORE POWERING.`
+            : `${isCoreStage ? "CORE" : "DUAL"} COLLECTION REQUIRED. ALIGN THE BEAM WITH TWO RECEIVERS AT ONCE.`
+      : isSlagBlocked
+        ? "SLAG BLOCKED. KEEP THE FURNACE POWERED UNTIL FLOW RECOVERS."
+        : isLoadActive
+          ? "FURNACE POWERED. ONE ALIGNED RECEIVER CAN SUSTAIN THIS LOAD."
+          : chargingCount > 0
+            ? "SOLAR ENERGY COLLECTING. POWER THE FURNACE TO SLOW COOLING."
+            : storedEnergy >= 20
+              ? "BEGINNER BRIEF. START WITH 35 U; POWER THE FURNACE TO HOLD FLOW."
+              : "ALIGN SUNLIGHT WITH A RECEIVER TO RECHARGE THE FURNACE."
+  );
 
   if (stageBriefing.textContent !== message) {
     stageBriefing.textContent = message;
@@ -539,7 +577,10 @@ powerToggle.addEventListener("click", () => {
   registerPlayerAction();
   if (isLoadActive) {
     isLoadActive = false;
-  } else if (storedEnergy > 0 || lastChargingCount * generationPerReceiver >= furnaceLoad) {
+  } else if (
+    storedEnergy > 0 ||
+    lastChargingCount * generationPerReceiver >= getFurnaceLoadRate()
+  ) {
     isLoadActive = true;
   }
 
@@ -740,6 +781,7 @@ function animateSunlight(timestamp) {
     ? 0
     : clamp((timestamp - lastFrameTime) / 1000, 0, 0.1);
   lastFrameTime = timestamp;
+  updateCoreArcHazard(elapsedSeconds);
   updateCollectedEnergy(sceneStates, elapsedSeconds);
   updateSlagSystem(elapsedSeconds);
   updateStageObjectives(elapsedSeconds, lastChargingCount);

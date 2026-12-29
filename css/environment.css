@@ -279,6 +279,36 @@ a:focus-visible {
   filter: drop-shadow(0 0 9px rgb(255 177 95 / 62%));
 }
 
+.core-arc-warning .stage-briefing {
+  color: #ffbf70;
+}
+
+.core-arc-active .stage-briefing {
+  color: #ff765c;
+}
+
+.core-arc-warning .track-belt {
+  stroke: #ffbf70;
+  filter: drop-shadow(0 0 3px #ff9e4c);
+  animation-duration: 0.8s;
+}
+
+.core-arc-active .track-belt {
+  stroke: #ff6659;
+  filter: drop-shadow(0 0 7px #ff4139);
+  opacity: 1;
+  animation-duration: 0.45s;
+}
+
+.core-arc-active .track-wheel > circle {
+  stroke: #ff4c42;
+}
+
+.core-arc-active .energy-core {
+  fill: #ff7468;
+  filter: drop-shadow(0 0 8px #ff332e);
+}
+
 .spark {
   --spark-start-x: 0px;
   --spark-start-y: 12px;
