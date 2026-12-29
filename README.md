@@ -1,7 +1,12 @@
 # Crucible Heliostat
 
-Phase 1 establishes the project's static web foundation. It uses plain HTML,
-CSS, and JavaScript, with no build step or package dependencies.
+Phase 2 builds a futuristic industrial main menu on the project's static web
+foundation. It uses plain HTML, CSS, and JavaScript, with no build step or
+package dependencies.
+
+The menu includes an animated background, start-game briefing, selectable
+levels, instructions, credits, and optional synthesized ambient audio with
+volume control.
 
 ## Project structure
 
