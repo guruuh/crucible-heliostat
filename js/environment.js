@@ -71,6 +71,11 @@ const coreArcExtraLoad = 4;
 const locationTitle = document.querySelector(".location-card h1");
 const locationCoordinate = document.querySelector(".location-coordinate");
 const stageBriefing = document.querySelector("#stage-briefing");
+const collectorAcceleration = 1.8;
+const collectorMaximumSpeed = 0.65;
+const collectorFriction = 2.5;
+const railRestitution = 0.35;
+const railImpactDuration = 0.32;
 const desktopRange = { min: -225, max: 250, left: 500, right: 1425 };
 const mobileRange = { min: -72, max: 72, left: 32, right: 368 };
 const lightingScenes = [
@@ -118,6 +123,8 @@ let isPaused = false;
 let isDragging = false;
 let isLoadActive = false;
 let isSlagBlocked = false;
+let collectorVelocity = 0;
+let railImpactSeconds = 0;
 let isCoreArcWarning = false;
 let isCoreArcActive = false;
 let hasChargedEnergy = false;
@@ -146,6 +153,7 @@ let lastDisplayedSlagTemperature = -1;
 let lastDisplayedFlowSeconds = -1;
 let lastDisplayedObjectiveCount = -1;
 let lastDisplayedDualInputSeconds = -1;
+const heldSteeringKeys = new Set();
 
 locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
 locationCoordinate.textContent = `N 37° 14' 08" / ARRAY LEVEL ${activeLevel}`;
@@ -235,7 +243,7 @@ function getTranslation(element) {
   return values[1] ? parts[12] : parts[4];
 }
 
-function applyPosition() {
+function applyPosition(updateLighting = true) {
   const desktopX = desktopRange.min + position * (desktopRange.max - desktopRange.min);
   const mobileX = mobileRange.min + position * (mobileRange.max - mobileRange.min);
 
@@ -247,7 +255,9 @@ function applyPosition() {
     `translateX(${mobileX}px)`;
   mobileScene.querySelector(".mobile-collector-lightpath").style.transform =
     `translateX(${mobileX}px)`;
-  updateSunlight();
+  if (updateLighting) {
+    updateSunlight();
+  }
 }
 
 function normalizeDegrees(angle) {
@@ -638,6 +648,8 @@ function enterManualMode() {
   const currentX = getTranslation(collector);
 
   position = clamp((currentX - range.min) / (range.max - range.min), 0, 1);
+  collectorVelocity = 0;
+  heldSteeringKeys.clear();
   isManual = true;
   isPaused = false;
   foundry.classList.remove("collector-paused");
@@ -648,8 +660,67 @@ function enterManualMode() {
 
 function setManualPosition(nextPosition) {
   enterManualMode();
+  collectorVelocity = 0;
+  if (nextPosition < 0 || nextPosition > 1) {
+    showRailImpact();
+  }
   position = clamp(nextPosition, 0, 1);
   applyPosition();
+}
+
+function showRailImpact() {
+  railImpactSeconds = railImpactDuration;
+  collectorState.textContent = "RAIL IMPACT";
+}
+
+function updateCollectorPhysics(elapsedSeconds) {
+  railImpactSeconds = Math.max(0, railImpactSeconds - elapsedSeconds);
+
+  if (isManual && !isDragging && elapsedSeconds > 0) {
+    const steeringDirection =
+      Number(heldSteeringKeys.has("d") || heldSteeringKeys.has("arrowright")) -
+      Number(heldSteeringKeys.has("a") || heldSteeringKeys.has("arrowleft"));
+
+    if (
+      (position <= 0 && steeringDirection < 0) ||
+      (position >= 1 && steeringDirection > 0)
+    ) {
+      collectorVelocity = 0;
+    } else if (steeringDirection !== 0) {
+      collectorVelocity = clamp(
+        collectorVelocity + steeringDirection * collectorAcceleration * elapsedSeconds,
+        -collectorMaximumSpeed,
+        collectorMaximumSpeed,
+      );
+    } else {
+      const speedLoss = collectorFriction * elapsedSeconds;
+      collectorVelocity =
+        Math.sign(collectorVelocity) *
+        Math.max(0, Math.abs(collectorVelocity) - speedLoss);
+    }
+
+    const nextPosition = position + collectorVelocity * elapsedSeconds;
+    if (nextPosition < 0) {
+      position = 0;
+      collectorVelocity = Math.abs(collectorVelocity) * railRestitution;
+      showRailImpact();
+    } else if (nextPosition > 1) {
+      position = 1;
+      collectorVelocity = -Math.abs(collectorVelocity) * railRestitution;
+      showRailImpact();
+    } else {
+      position = nextPosition;
+    }
+
+    applyPosition(false);
+  }
+
+  foundry.classList.toggle("rail-impact", railImpactSeconds > 0);
+  if (railImpactSeconds > 0) {
+    collectorState.textContent = "RAIL IMPACT";
+  } else if (collectorState.textContent === "RAIL IMPACT") {
+    updateControlReadout();
+  }
 }
 
 function positionFromPointer(event, scene) {
@@ -740,16 +811,27 @@ window.addEventListener("keydown", (event) => {
     registerPlayerAction();
   }
   if (direction !== 0) {
-    setManualPosition(position + direction * (isMobileLayout() ? 0.06 : 0.045));
+    enterManualMode();
+    heldSteeringKeys.add(event.key.toLowerCase());
   }
   if (tiltDirection !== 0) {
     setMirrorAngle(mirrorAngle + tiltDirection * 2);
   }
 });
 
+window.addEventListener("keyup", (event) => {
+  heldSteeringKeys.delete(event.key.toLowerCase());
+});
+
+window.addEventListener("blur", () => {
+  heldSteeringKeys.clear();
+});
+
 collectorToggle.addEventListener("click", () => {
   registerPlayerAction();
   if (isManual) {
+    collectorVelocity = 0;
+    heldSteeringKeys.clear();
     isManual = false;
     isPaused = false;
     foundry.classList.remove("collector-manual", "collector-paused");
@@ -776,11 +858,12 @@ function animateSunlight(timestamp) {
     return;
   }
 
-  const sceneStates = updateSunlight();
   const elapsedSeconds = lastFrameTime === 0
     ? 0
     : clamp((timestamp - lastFrameTime) / 1000, 0, 0.1);
   lastFrameTime = timestamp;
+  updateCollectorPhysics(elapsedSeconds);
+  const sceneStates = updateSunlight();
   updateCoreArcHazard(elapsedSeconds);
   updateCollectedEnergy(sceneStates, elapsedSeconds);
   updateSlagSystem(elapsedSeconds);
