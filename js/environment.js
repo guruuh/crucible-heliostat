@@ -25,20 +25,25 @@ const operationNames = {
   "02": "BLACK GLASS",
   "03": "LAST LIGHT",
 };
+const requestedLevel = new URLSearchParams(window.location.search).get("level");
+const activeLevel = operationNames[requestedLevel] ? requestedLevel : "01";
+const operationName = operationNames[activeLevel];
+const isBeginnerStage = activeLevel === "01";
 const energyCapacity = 100;
-const generationPerReceiver = 5;
-const furnaceLoad = 8;
-const slagCoolingRate = 8;
-const slagHeatingRate = 24;
-const slagBlockTemperature = 800;
-const slagRecoveryTemperature = 1000;
-const slagWarningTemperature = 1100;
+const startingEnergy = isBeginnerStage ? 35 : 0;
+const generationPerReceiver = isBeginnerStage ? 7 : 5;
+const furnaceLoad = isBeginnerStage ? 6 : 8;
+const slagCoolingRate = isBeginnerStage ? 4 : 8;
+const slagHeatingRate = isBeginnerStage ? 30 : 24;
+const slagBlockTemperature = isBeginnerStage ? 650 : 800;
+const slagRecoveryTemperature = isBeginnerStage ? 850 : 1000;
+const slagWarningTemperature = isBeginnerStage ? 1000 : 1100;
 const slagTemperatureLimit = 1600;
 const gravityDirections = ["DOWN", "LEFT", "UP", "RIGHT"];
 
-const requestedLevel = new URLSearchParams(window.location.search).get("level");
-const operationName = operationNames[requestedLevel] || operationNames["01"];
 const locationTitle = document.querySelector(".location-card h1");
+const locationCoordinate = document.querySelector(".location-coordinate");
+const stageBriefing = document.querySelector("#stage-briefing");
 const desktopRange = { min: -225, max: 250, left: 500, right: 1425 };
 const mobileRange = { min: -72, max: 72, left: 32, right: 368 };
 const lightingScenes = [
@@ -92,7 +97,7 @@ let position = 0.5;
 let mirrorAngle = 0;
 let dragStartY = 0;
 let dragStartAngle = 0;
-let storedEnergy = 0;
+let storedEnergy = startingEnergy;
 let currentSlagTemperature = 1284;
 let lastFrameTime = 0;
 let lastChargingCount = -1;
@@ -101,9 +106,9 @@ let lastDisplayedGeneration = -1;
 let lastDisplayedLoad = -1;
 let lastDisplayedSlagTemperature = -1;
 
-if (requestedLevel && operationNames[requestedLevel]) {
-  locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
-}
+locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
+locationCoordinate.textContent = `N 37° 14' 08" / ARRAY LEVEL ${activeLevel}`;
+stageBriefing.hidden = !isBeginnerStage;
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
@@ -350,6 +355,28 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
   if (energyStatus.textContent !== status) {
     energyStatus.textContent = status;
   }
+
+  updateStageBriefing(chargingCount);
+}
+
+function updateStageBriefing(chargingCount) {
+  if (!isBeginnerStage) {
+    return;
+  }
+
+  const message = isSlagBlocked
+    ? "SLAG BLOCKED. KEEP THE FURNACE POWERED UNTIL FLOW RECOVERS."
+    : isLoadActive
+      ? "FURNACE POWERED. ONE ALIGNED RECEIVER CAN SUSTAIN THIS LOAD."
+      : chargingCount > 0
+        ? "SOLAR ENERGY COLLECTING. POWER THE FURNACE TO SLOW COOLING."
+        : storedEnergy >= 20
+          ? "BEGINNER BRIEF. START WITH 35 U; POWER THE FURNACE TO HOLD FLOW."
+          : "ALIGN SUNLIGHT WITH A RECEIVER TO RECHARGE THE FURNACE.";
+
+  if (stageBriefing.textContent !== message) {
+    stageBriefing.textContent = message;
+  }
 }
 
 powerToggle.addEventListener("click", () => {
@@ -537,7 +564,7 @@ window.addEventListener("resize", () => {
   }
 });
 
-setMirrorAngle(0);
+setMirrorAngle(isBeginnerStage && !isMobileLayout() ? -19 : 0);
 function animateSunlight(timestamp) {
   const sceneStates = updateSunlight();
   const elapsedSeconds = lastFrameTime === 0

@@ -573,6 +573,15 @@ a:focus-visible {
   letter-spacing: 0.11em;
 }
 
+.energy-readout > .stage-briefing {
+  padding-left: 7px;
+  border-left: 1px solid rgb(255 177 95 / 62%);
+  color: #b2beb6;
+  font-size: 6px;
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+}
+
 .energy-flows {
   display: flex;
   justify-content: space-between;

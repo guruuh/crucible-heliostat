@@ -1,6 +1,6 @@
 # Crucible Heliostat
 
-Phases 2–11 build a futuristic industrial main menu and a detailed, animated 2D
+Phases 2–12 build a futuristic industrial main menu and a detailed, animated 2D
 foundry environment with keyboard and mouse controls, a reactive sunlight
 system, moving energy collectors, and an energy-management loop. The project
 uses plain HTML, CSS, JavaScript, and inline SVG, with no build step or package
@@ -24,6 +24,10 @@ the HUD shows the current direction and action count, and foundry sparks drift
 with the updated field.
 Slag cools while the furnace is idle, warning before it solidifies and blocks
 the channel. Restoring furnace power reheats the flow and clears the blockage.
+Level 01, IGNITION, is tuned as a beginner stage with startup energy, a
+pre-aligned desktop mirror, lower furnace demand, stronger receiver output, and
+slower slag cooling. Its briefing guides players through collecting energy and
+keeping the slag flowing; other levels retain their existing balance.
 
 ## Project structure
 
