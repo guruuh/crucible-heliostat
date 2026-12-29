@@ -1074,6 +1074,12 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (event.key === "Escape" && !isGamePaused) {
+    event.preventDefault();
+    setGamePaused(true);
+    return;
+  }
+
   if (event.key.toLowerCase() === "p") {
     event.preventDefault();
     setGamePaused(!isGamePaused);
