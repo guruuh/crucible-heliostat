@@ -1,6 +1,6 @@
 # Crucible Heliostat
 
-Phases 2–18 build a futuristic industrial main menu and a detailed, animated 2D
+Phases 2–19 build a futuristic industrial main menu and a detailed, animated 2D
 foundry environment with keyboard and mouse controls, a reactive sunlight
 system, moving energy collectors, and an energy-management loop. The project
 uses plain HTML, CSS, JavaScript, and inline SVG, with no build step or package
@@ -20,6 +20,10 @@ also return the collector to autopilot.
 Holding A/D or the left/right arrows accelerates manual collector movement;
 releasing the keys lets it coast to a stop. The rail ends clamp and rebound the
 collector with a visible impact cue, while mouse dragging remains direct.
+Receiver locks, rail impacts, and core-arc surges emit animated particle bursts
+with optional synthesized sound; stage completion also plays a short victory
+cue. Sound effects are opt-in through the gameplay SFX toggle, and particles
+respect the system reduced-motion preference.
 Receiver rails now show independently moving chain treads and spinning drive
 rollers in both desktop and portrait scenes.
 Every five discrete player actions, gravity rotates clockwise by 90 degrees;

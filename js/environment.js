@@ -3,6 +3,7 @@
 const foundry = document.querySelector("#foundry");
 const collectorToggle = document.querySelector("#collector-toggle");
 const collectorState = document.querySelector("#collector-state");
+const effectsToggle = document.querySelector("#effects-toggle");
 const mirrorAngleInput = document.querySelector("#mirror-angle");
 const mirrorAngleReadout = document.querySelector("#mirror-angle-value");
 const energyMeter = document.querySelector("#energy-meter");
@@ -35,6 +36,14 @@ const stageCompleteDescription = document.querySelector("#stage-complete-descrip
 const replayLevelButton = document.querySelector("#replay-level");
 const desktopScene = document.querySelector(".foundry-art:not(.foundry-art-mobile)");
 const mobileScene = document.querySelector(".foundry-art-mobile");
+const svgNamespace = "http://www.w3.org/2000/svg";
+const maxEffectParticles = 72;
+const soundEffectPresets = {
+  charge: { type: "sine", start: 520, end: 820, duration: 0.16, volume: 0.08 },
+  impact: { type: "triangle", start: 190, end: 58, duration: 0.24, volume: 0.2 },
+  surge: { type: "sawtooth", start: 155, end: 55, duration: 0.48, volume: 0.13 },
+  victory: { type: "sine", start: 440, end: 880, duration: 0.5, volume: 0.15 },
+};
 const operationNames = {
   "01": "IGNITION",
   "02": "BLACK GLASS",
@@ -83,6 +92,7 @@ const lightingScenes = [
     scene: desktopScene,
     source: { x: 1345, y: 214 },
     mirror: { x: 973, y: 238 },
+    collectorRailY: 300,
     baseTilt: -15,
     target: { x: 300, y: 560 },
     collectorSelector: ".collector-traveler",
@@ -102,6 +112,7 @@ const lightingScenes = [
     scene: mobileScene,
     source: { x: 360, y: 252 },
     mirror: { x: 203, y: 347 },
+    collectorRailY: 380,
     baseTilt: -52,
     target: { x: 96, y: 640 },
     collectorSelector: ".mobile-collector-traveler",
@@ -144,6 +155,11 @@ let stableFlowSeconds = 0;
 let stableDualInputSeconds = 0;
 let coreArcElapsedSeconds = 0;
 let coreArcSecondsUntilBurst = 0;
+let soundEffectsEnabled = false;
+let soundEffectsAudioContext;
+let soundEffectsGain;
+let lastChargeSoundTime = -Infinity;
+let lastRailEffectTime = -Infinity;
 let lastFrameTime = 0;
 let lastChargingCount = -1;
 let lastDisplayedEnergy = -1;
@@ -172,6 +188,138 @@ if (hasCollectionChallenge) {
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
+
+function createSoundEffectsAudio() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    throw new Error("This browser does not support game sound effects.");
+  }
+
+  soundEffectsAudioContext = new AudioContextConstructor();
+  soundEffectsGain = soundEffectsAudioContext.createGain();
+  soundEffectsGain.gain.value = 0.65;
+  soundEffectsGain.connect(soundEffectsAudioContext.destination);
+}
+
+function playSoundEffect(name) {
+  if (
+    !soundEffectsEnabled ||
+    !soundEffectsAudioContext ||
+    soundEffectsAudioContext.state !== "running"
+  ) {
+    return;
+  }
+
+  const preset = soundEffectPresets[name];
+  const now = soundEffectsAudioContext.currentTime;
+  if (name === "charge") {
+    if (now - lastChargeSoundTime < 0.24) {
+      return;
+    }
+    lastChargeSoundTime = now;
+  }
+
+  const oscillator = soundEffectsAudioContext.createOscillator();
+  const voiceGain = soundEffectsAudioContext.createGain();
+  oscillator.type = preset.type;
+  oscillator.frequency.setValueAtTime(preset.start, now);
+  oscillator.frequency.exponentialRampToValueAtTime(
+    preset.end,
+    now + preset.duration,
+  );
+  voiceGain.gain.setValueAtTime(0.0001, now);
+  voiceGain.gain.exponentialRampToValueAtTime(preset.volume, now + 0.012);
+  voiceGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + preset.duration,
+  );
+  oscillator.connect(voiceGain);
+  voiceGain.connect(soundEffectsGain);
+  oscillator.start(now);
+  oscillator.stop(now + preset.duration);
+}
+
+function spawnParticleBurst(scene, x, y, color, count, spread) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  const particleLayer = scene.querySelector(".effect-particles");
+  if (!particleLayer) {
+    return;
+  }
+
+  const availableSlots = maxEffectParticles - particleLayer.childElementCount;
+  const particleCount = Math.min(count, availableSlots);
+  for (let index = 0; index < particleCount; index += 1) {
+    const angle =
+      (Math.PI * 2 * index) / particleCount + (Math.random() - 0.5) * 0.4;
+    const distance = spread * (0.55 + Math.random() * 0.75);
+    const duration = 0.52 + Math.random() * 0.18;
+    const particle = document.createElementNS(svgNamespace, "circle");
+    const movement = document.createElementNS(svgNamespace, "animateTransform");
+    const fade = document.createElementNS(svgNamespace, "animate");
+
+    particle.setAttribute("class", "effect-particle");
+    particle.setAttribute("cx", String(x));
+    particle.setAttribute("cy", String(y));
+    particle.setAttribute("r", String(1.2 + Math.random() * 1.5));
+    particle.setAttribute("fill", color);
+
+    movement.setAttribute("attributeName", "transform");
+    movement.setAttribute("type", "translate");
+    movement.setAttribute("from", "0 0");
+    const deltaX = (Math.cos(angle) * distance).toFixed(1);
+    const deltaY = (Math.sin(angle) * distance).toFixed(1);
+    movement.setAttribute("to", `${deltaX} ${deltaY}`);
+    movement.setAttribute("dur", `${duration}s`);
+    movement.setAttribute("fill", "freeze");
+
+    fade.setAttribute("attributeName", "opacity");
+    fade.setAttribute("from", "1");
+    fade.setAttribute("to", "0");
+    fade.setAttribute("dur", `${duration}s`);
+    fade.setAttribute("fill", "freeze");
+
+    particle.append(movement, fade);
+    particleLayer.appendChild(particle);
+    window.setTimeout(() => particle.remove(), duration * 1000 + 100);
+  }
+}
+
+effectsToggle.addEventListener("click", async () => {
+  effectsToggle.disabled = true;
+  try {
+    if (soundEffectsEnabled) {
+      await soundEffectsAudioContext.suspend();
+      soundEffectsEnabled = false;
+    } else {
+      if (!soundEffectsAudioContext) {
+        createSoundEffectsAudio();
+      }
+      await soundEffectsAudioContext.resume();
+      soundEffectsEnabled = true;
+    }
+
+    effectsToggle.textContent = soundEffectsEnabled ? "SFX ON" : "SFX OFF";
+    effectsToggle.setAttribute("aria-pressed", String(soundEffectsEnabled));
+    effectsToggle.setAttribute(
+      "aria-label",
+      soundEffectsEnabled
+        ? "Turn game sound effects off"
+        : "Turn game sound effects on",
+    );
+    effectsToggle.removeAttribute("title");
+  } catch (error) {
+    soundEffectsEnabled = false;
+    effectsToggle.textContent = "SFX ERROR";
+    effectsToggle.setAttribute("aria-pressed", "false");
+    effectsToggle.setAttribute("aria-label", "Game sound effects unavailable");
+    effectsToggle.title = `Game sound effects could not start: ${error.message}`;
+  } finally {
+    effectsToggle.disabled = false;
+  }
+});
 
 function isMobileLayout() {
   return window.matchMedia("(max-width: 760px)").matches;
@@ -329,6 +477,7 @@ function updateCoreArcHazard(elapsedSeconds) {
     return;
   }
 
+  const wasCoreArcActive = isCoreArcActive;
   coreArcElapsedSeconds =
     (coreArcElapsedSeconds + elapsedSeconds) % coreArcCycleSeconds;
   isCoreArcWarning =
@@ -341,6 +490,22 @@ function updateCoreArcHazard(elapsedSeconds) {
 
   foundry.classList.toggle("core-arc-warning", isCoreArcWarning);
   foundry.classList.toggle("core-arc-active", isCoreArcActive);
+  if (isCoreArcActive && !wasCoreArcActive) {
+    playSoundEffect("surge");
+    const scene = isMobileLayout() ? mobileScene : desktopScene;
+    const configuration = lightingScenes.find((item) => item.scene === scene);
+    configuration.collectors.forEach((collector) => {
+      const element = scene.querySelector(collector.selector);
+      spawnParticleBurst(
+        scene,
+        collector.x + getTranslation(element),
+        collector.y,
+        "#ff765f",
+        5,
+        18,
+      );
+    });
+  }
 }
 
 function getFurnaceLoadRate() {
@@ -363,6 +528,7 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
         return;
       }
 
+      const wasReceiving = element.classList.contains("is-charging");
       const collectorX = collector.x + getTranslation(element);
       const offsetX = collectorX - mirrorX;
       const offsetY = collector.y - mirrorY;
@@ -375,6 +541,17 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
         distanceFromBeam < beamRadius;
 
       element.classList.toggle("is-charging", isReceiving);
+      if (isReceiving && !wasReceiving) {
+        spawnParticleBurst(
+          configuration.scene,
+          collectorX,
+          collector.y,
+          "#fff0a6",
+          6,
+          19,
+        );
+        playSoundEffect("charge");
+      }
       if (isReceiving) {
         chargingCount += 1;
       }
@@ -579,6 +756,7 @@ function updateStageObjectives(elapsedSeconds, chargingCount) {
         ? "Both solar receivers are synchronized and the Ashen Basin is stable."
         : "The furnace is stable and slag is flowing. The outer foundry is secure.";
     replayLevelButton.textContent = `REPLAY ${operationName}`;
+    playSoundEffect("victory");
     stageCompleteDialog.showModal();
   }
 }
@@ -661,16 +839,43 @@ function enterManualMode() {
 function setManualPosition(nextPosition) {
   enterManualMode();
   collectorVelocity = 0;
-  if (nextPosition < 0 || nextPosition > 1) {
+  const hitRail = nextPosition < 0 || nextPosition > 1;
+  position = clamp(nextPosition, 0, 1);
+  if (hitRail) {
     showRailImpact();
   }
-  position = clamp(nextPosition, 0, 1);
   applyPosition();
 }
 
 function showRailImpact() {
   railImpactSeconds = railImpactDuration;
   collectorState.textContent = "RAIL IMPACT";
+  const now = performance.now();
+  if (now - lastRailEffectTime < 280) {
+    return;
+  }
+
+  lastRailEffectTime = now;
+  const scene = isMobileLayout() ? mobileScene : desktopScene;
+  const configuration = lightingScenes.find((item) => item.scene === scene);
+  const collectorSelector = isMobileLayout()
+    ? ".mobile-collector-traveler"
+    : ".collector-traveler";
+  const collector = scene.querySelector(collectorSelector);
+  const range = isMobileLayout() ? mobileRange : desktopRange;
+  const collectorX =
+    configuration.mirror.x +
+    range.min +
+    position * (range.max - range.min);
+  spawnParticleBurst(
+    scene,
+    collectorX,
+    configuration.collectorRailY,
+    "#ff796d",
+    12,
+    27,
+  );
+  playSoundEffect("impact");
 }
 
 function updateCollectorPhysics(elapsedSeconds) {

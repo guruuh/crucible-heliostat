@@ -270,6 +270,14 @@ a:focus-visible {
   transition: fill 180ms ease, filter 180ms ease;
 }
 
+.effect-particles {
+  pointer-events: none;
+}
+
+.effect-particle {
+  pointer-events: none;
+}
+
 .energy-collector.is-charging .energy-core {
   fill: #fff0a6;
   filter: drop-shadow(0 0 8px #ffad62);
@@ -996,6 +1004,10 @@ a:focus-visible {
   background: rgb(255 177 95 / 14%);
 }
 
+.collector-control .effects-toggle {
+  min-width: 58px;
+}
+
 .collector-control button span {
   margin-left: 8px;
 }
@@ -1379,7 +1391,7 @@ a:focus-visible {
   .collector-control {
     grid-column: 1;
     grid-row: 2;
-    gap: 10px;
+    gap: 8px;
   }
 
   .mirror-control {
@@ -1395,8 +1407,8 @@ a:focus-visible {
 
   .collector-control button {
     min-height: 32px;
-    padding: 0 9px;
-    font-size: 7px;
+    padding: 0 7px;
+    font-size: 6px;
   }
 
   .environment-build {

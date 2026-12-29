@@ -338,6 +338,7 @@
         <g class="scene-vignette">
           <path d="M0 0H1600V900H0Z" fill="none" stroke="#030708" stroke-opacity=".6" stroke-width="100"/>
         </g>
+        <g class="effect-particles" aria-hidden="true"></g>
       </svg>
 
       <svg
@@ -564,6 +565,7 @@
         </g>
 
         <path d="M0 0H400V850H0Z" fill="none" stroke="#030708" stroke-opacity=".42" stroke-width="34"/>
+        <g class="effect-particles" aria-hidden="true"></g>
       </svg>
 
       <div class="scene-wash" aria-hidden="true"></div>
@@ -668,6 +670,7 @@
         <div class="collector-control">
           <span class="collector-label"><i aria-hidden="true"></i> COLLECTOR <strong id="collector-state" aria-live="polite">TRAVERSING</strong></span>
           <button id="collector-toggle" type="button" aria-label="Pause collector movement">PAUSE COLLECTOR <span aria-hidden="true">Ⅱ</span></button>
+          <button id="effects-toggle" class="effects-toggle" type="button" aria-pressed="false" aria-label="Turn game sound effects on">SFX OFF</button>
         </div>
         <section class="mirror-control" aria-label="Mirror rotation control">
           <label class="mirror-control-heading" for="mirror-angle">
@@ -675,7 +678,7 @@
             <output id="mirror-angle-value" for="mirror-angle">0°</output>
           </label>
           <input id="mirror-angle" type="range" min="-35" max="35" step="1" value="0" aria-label="Mirror angle">
-          <span class="environment-build">FOUNDRY SYSTEMS <span>18 / 18</span></span>
+          <span class="environment-build">FOUNDRY SYSTEMS <span>19 / 19</span></span>
         </section>
       </footer>
 
