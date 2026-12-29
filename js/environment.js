@@ -12,6 +12,12 @@ const energyStatus = document.querySelector("#energy-status");
 const energyInput = document.querySelector("#energy-input");
 const energyLoad = document.querySelector("#energy-load");
 const powerToggle = document.querySelector("#power-toggle");
+const gravityDirection = document.querySelector("#gravity-direction");
+const gravityArrow = document.querySelector("#gravity-arrow");
+const gravityActionReadout = document.querySelector("#gravity-action-readout");
+const gravityProgress = [...document.querySelectorAll(".gravity-progress > span")];
+const slagTemperatureReadout = document.querySelector("#slag-temperature");
+const slagStatus = document.querySelector("#slag-status");
 const desktopScene = document.querySelector(".foundry-art:not(.foundry-art-mobile)");
 const mobileScene = document.querySelector(".foundry-art-mobile");
 const operationNames = {
@@ -22,6 +28,13 @@ const operationNames = {
 const energyCapacity = 100;
 const generationPerReceiver = 5;
 const furnaceLoad = 8;
+const slagCoolingRate = 8;
+const slagHeatingRate = 24;
+const slagBlockTemperature = 800;
+const slagRecoveryTemperature = 1000;
+const slagWarningTemperature = 1100;
+const slagTemperatureLimit = 1600;
+const gravityDirections = ["DOWN", "LEFT", "UP", "RIGHT"];
 
 const requestedLevel = new URLSearchParams(window.location.search).get("level");
 const operationName = operationNames[requestedLevel] || operationNames["01"];
@@ -72,16 +85,21 @@ let isManual = false;
 let isPaused = false;
 let isDragging = false;
 let isLoadActive = false;
+let isSlagBlocked = false;
+let gravityActions = 0;
+let gravityIndex = 0;
 let position = 0.5;
 let mirrorAngle = 0;
 let dragStartY = 0;
 let dragStartAngle = 0;
 let storedEnergy = 0;
+let currentSlagTemperature = 1284;
 let lastFrameTime = 0;
 let lastChargingCount = -1;
 let lastDisplayedEnergy = -1;
 let lastDisplayedGeneration = -1;
 let lastDisplayedLoad = -1;
+let lastDisplayedSlagTemperature = -1;
 
 if (requestedLevel && operationNames[requestedLevel]) {
   locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
@@ -93,6 +111,61 @@ function clamp(value, min, max) {
 
 function isMobileLayout() {
   return window.matchMedia("(max-width: 760px)").matches;
+}
+
+function updateGravityReadout() {
+  const direction = gravityDirections[gravityIndex];
+  foundry.dataset.gravity = direction.toLowerCase();
+  gravityDirection.textContent = direction;
+  gravityArrow.style.transform = `rotate(${gravityIndex * 90}deg)`;
+  gravityActionReadout.textContent = `NEXT SHIFT ${gravityActions} / 5 ACTIONS`;
+  gravityProgress.forEach((segment, index) => {
+    segment.classList.toggle("is-complete", index < gravityActions);
+  });
+}
+
+function updateSlagSystem(elapsedSeconds) {
+  if (elapsedSeconds > 0) {
+    const temperatureChange = isLoadActive ? slagHeatingRate : -slagCoolingRate;
+    currentSlagTemperature = clamp(
+      currentSlagTemperature + temperatureChange * elapsedSeconds,
+      250,
+      slagTemperatureLimit,
+    );
+  }
+
+  if (!isSlagBlocked && currentSlagTemperature <= slagBlockTemperature) {
+    isSlagBlocked = true;
+  } else if (isSlagBlocked && currentSlagTemperature >= slagRecoveryTemperature) {
+    isSlagBlocked = false;
+  }
+
+  const isCooling = !isSlagBlocked && currentSlagTemperature <= slagWarningTemperature;
+  foundry.classList.toggle("slag-cooling", isCooling);
+  foundry.classList.toggle("slag-blocked", isSlagBlocked);
+
+  const nextStatus = isSlagBlocked ? "BLOCKED" : isCooling ? "COOLING" : "FLOWING";
+  if (slagStatus.textContent !== nextStatus) {
+    slagStatus.textContent = nextStatus;
+    slagStatus.classList.toggle("is-cooling", isCooling);
+    slagStatus.classList.toggle("is-blocked", isSlagBlocked);
+  }
+
+  const displayedTemperature = Math.round(currentSlagTemperature);
+  if (displayedTemperature !== lastDisplayedSlagTemperature) {
+    slagTemperatureReadout.textContent = displayedTemperature.toLocaleString("en-US");
+    lastDisplayedSlagTemperature = displayedTemperature;
+  }
+}
+
+function registerPlayerAction() {
+  gravityActions += 1;
+  if (gravityActions === 5) {
+    gravityActions = 0;
+    gravityIndex = (gravityIndex + 1) % gravityDirections.length;
+  }
+
+  updateGravityReadout();
 }
 
 function getTranslation(element) {
@@ -280,6 +353,7 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
 }
 
 powerToggle.addEventListener("click", () => {
+  registerPlayerAction();
   if (isLoadActive) {
     isLoadActive = false;
   } else if (storedEnergy > 0 || lastChargingCount * generationPerReceiver >= furnaceLoad) {
@@ -366,6 +440,8 @@ mirrorAngleInput.addEventListener("input", () => {
   setMirrorAngle(Number(mirrorAngleInput.value));
 });
 
+mirrorAngleInput.addEventListener("change", registerPlayerAction);
+
 [desktopScene, mobileScene].forEach((scene) => {
   scene.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) {
@@ -373,6 +449,7 @@ mirrorAngleInput.addEventListener("input", () => {
     }
 
     isDragging = true;
+    registerPlayerAction();
     dragStartY = event.clientY;
     dragStartAngle = mirrorAngle;
     scene.setPointerCapture(event.pointerId);
@@ -427,6 +504,9 @@ window.addEventListener("keydown", (event) => {
   }
 
   event.preventDefault();
+  if (!event.repeat) {
+    registerPlayerAction();
+  }
   if (direction !== 0) {
     setManualPosition(position + direction * (isMobileLayout() ? 0.06 : 0.045));
   }
@@ -436,6 +516,7 @@ window.addEventListener("keydown", (event) => {
 });
 
 collectorToggle.addEventListener("click", () => {
+  registerPlayerAction();
   if (isManual) {
     isManual = false;
     isPaused = false;
@@ -464,6 +545,7 @@ function animateSunlight(timestamp) {
     : clamp((timestamp - lastFrameTime) / 1000, 0, 0.1);
   lastFrameTime = timestamp;
   updateCollectedEnergy(sceneStates, elapsedSeconds);
+  updateSlagSystem(elapsedSeconds);
   window.requestAnimationFrame(animateSunlight);
 }
 

@@ -132,6 +132,57 @@ a:focus-visible {
   animation: ripple-flow 2.6s linear infinite;
 }
 
+.slag-hazard-warning,
+.slag-blocker {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 360ms ease;
+}
+
+.slag-cooling .slag-surface,
+.slag-cooling .mobile-slag-surface {
+  stroke: #bd7950;
+}
+
+.slag-cooling .slag-ripples,
+.slag-cooling .mobile-slag-ripples {
+  opacity: 0.42;
+  animation-duration: 4.8s;
+}
+
+.slag-cooling .slag-hazard-warning {
+  opacity: 1;
+  animation: slag-warning-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.slag-blocked .slag-hazard-warning,
+.slag-blocked .slag-blocker {
+  opacity: 1;
+}
+
+.slag-blocked .slag-surface,
+.slag-blocked .mobile-slag-surface {
+  stroke: #68766e;
+  filter: none;
+  opacity: 0.78;
+  animation-play-state: paused;
+}
+
+.slag-blocked .slag-ripples,
+.slag-blocked .mobile-slag-ripples {
+  opacity: 0;
+  animation-play-state: paused;
+}
+
+.heat-readout .flowing-status.is-cooling {
+  color: #e0a45e;
+}
+
+.heat-readout .flowing-status.is-blocked {
+  color: #ff765c;
+  text-shadow: 0 0 9px rgb(255 118 92 / 55%);
+}
+
 .mobile-collector-traveler,
 .mobile-collector-lightpath {
   animation: mobile-collector-traverse 12s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
@@ -229,9 +280,34 @@ a:focus-visible {
 }
 
 .spark {
+  --spark-start-x: 0px;
+  --spark-start-y: 12px;
+  --spark-end-x: 0px;
+  --spark-end-y: -55px;
   transform-box: fill-box;
   transform-origin: center;
   animation: spark-lift 3.2s ease-out infinite;
+}
+
+.foundry[data-gravity="left"] .spark {
+  --spark-start-x: -12px;
+  --spark-start-y: 0px;
+  --spark-end-x: 55px;
+  --spark-end-y: 0px;
+}
+
+.foundry[data-gravity="up"] .spark {
+  --spark-start-x: 0px;
+  --spark-start-y: -12px;
+  --spark-end-x: 0px;
+  --spark-end-y: 55px;
+}
+
+.foundry[data-gravity="right"] .spark {
+  --spark-start-x: 12px;
+  --spark-start-y: 0px;
+  --spark-end-x: -55px;
+  --spark-end-y: 0px;
 }
 
 .spark-two {
@@ -535,6 +611,74 @@ a:focus-visible {
   border-color: rgb(200 218 207 / 14%);
   color: #65716e;
   cursor: not-allowed;
+}
+
+.gravity-readout {
+  position: absolute;
+  z-index: 2;
+  right: clamp(20px, 5vw, 78px);
+  bottom: 110px;
+  display: grid;
+  width: 178px;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid rgb(200 218 207 / 18%);
+  background: var(--color-panel);
+  backdrop-filter: blur(7px);
+}
+
+.gravity-readout-heading,
+.gravity-readout-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gravity-readout-heading > span {
+  color: var(--color-muted);
+  font-size: 6px;
+  letter-spacing: 0.14em;
+}
+
+.gravity-readout-heading output {
+  color: var(--color-cyan);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+}
+
+.gravity-readout-state {
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+.gravity-readout-state > span:first-child {
+  color: var(--color-amber);
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 220ms ease;
+}
+
+.gravity-readout-state > span:last-child {
+  color: #aab5ae;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+}
+
+.gravity-progress {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.gravity-progress span {
+  height: 2px;
+  background: rgb(173 198 195 / 19%);
+  transition: background 160ms ease, box-shadow 160ms ease;
+}
+
+.gravity-progress span.is-complete {
+  background: var(--color-amber);
+  box-shadow: 0 0 6px rgb(255 177 95 / 55%);
 }
 
 .environment-footer {
@@ -843,10 +987,20 @@ a:focus-visible {
   }
 }
 
+@keyframes slag-warning-pulse {
+  from {
+    opacity: 0.48;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes spark-lift {
   0% {
     opacity: 0;
-    transform: translateY(12px) scale(0.5);
+    transform: translate(var(--spark-start-x), var(--spark-start-y)) scale(0.5);
   }
 
   22% {
@@ -855,7 +1009,7 @@ a:focus-visible {
 
   100% {
     opacity: 0;
-    transform: translateY(-55px) scale(0);
+    transform: translate(var(--spark-end-x), var(--spark-end-y)) scale(0);
   }
 }
 
@@ -987,6 +1141,14 @@ a:focus-visible {
     width: 214px;
     gap: 7px;
     padding: 11px 12px;
+  }
+
+  .gravity-readout {
+    right: 16px;
+    bottom: 166px;
+    width: 150px;
+    gap: 5px;
+    padding: 8px 9px;
   }
 
   .environment-footer {
