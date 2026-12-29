@@ -622,6 +622,157 @@ a:focus-visible {
   cursor: not-allowed;
 }
 
+.stage-objectives {
+  position: absolute;
+  z-index: 3;
+  top: 90px;
+  left: 50%;
+  display: grid;
+  width: min(340px, calc(100vw - 28px));
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgb(200 218 207 / 20%);
+  background: var(--color-panel);
+  backdrop-filter: blur(7px);
+  transform: translateX(-50%);
+}
+
+.stage-objectives[hidden] {
+  display: none;
+}
+
+.stage-objectives-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-muted);
+  font-size: 6px;
+  letter-spacing: 0.12em;
+}
+
+.stage-objectives-heading output {
+  color: var(--color-cyan);
+}
+
+.objective-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objective-steps li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: #77827e;
+  font-size: 6px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.objective-steps li > span {
+  color: #66726e;
+}
+
+.objective-steps li.is-current,
+.objective-steps li.is-current > span {
+  color: var(--color-amber);
+}
+
+.objective-steps li.is-complete,
+.objective-steps li.is-complete > span {
+  color: var(--color-cyan);
+}
+
+.objective-steps li strong {
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.objective-steps li output {
+  color: inherit;
+  font: inherit;
+}
+
+.stage-complete-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 34px;
+  border: 1px solid rgb(255 177 95 / 55%);
+  background:
+    linear-gradient(145deg, rgb(255 177 95 / 8%), transparent 55%),
+    #0a1113;
+  color: var(--color-text);
+  text-align: center;
+  box-shadow: 0 24px 90px rgb(0 0 0 / 55%);
+}
+
+.stage-complete-dialog:not([open]) {
+  display: none;
+}
+
+.stage-complete-dialog[open] {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.stage-complete-dialog::backdrop {
+  background: rgb(3 7 8 / 78%);
+  backdrop-filter: blur(6px);
+}
+
+.stage-complete-kicker {
+  margin: 0;
+  color: var(--color-amber);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.stage-complete-dialog h2 {
+  margin: 0;
+  font-size: clamp(23px, 5vw, 34px);
+  letter-spacing: 0.12em;
+}
+
+.stage-complete-dialog > p:not(.stage-complete-kicker) {
+  max-width: 330px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.stage-complete-actions {
+  display: grid;
+  width: 100%;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.stage-complete-actions button,
+.stage-complete-actions a {
+  display: grid;
+  min-height: 40px;
+  place-items: center;
+  border: 1px solid rgb(255 177 95 / 50%);
+  background: rgb(255 177 95 / 8%);
+  color: var(--color-amber);
+  cursor: pointer;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.stage-complete-actions button:hover,
+.stage-complete-actions a:hover {
+  background: rgb(255 177 95 / 16%);
+}
+
 .gravity-readout {
   position: absolute;
   z-index: 2;
@@ -1158,6 +1309,22 @@ a:focus-visible {
     width: 150px;
     gap: 5px;
     padding: 8px 9px;
+  }
+
+  .stage-objectives {
+    top: 73px;
+    width: min(340px, calc(100vw - 24px));
+    gap: 5px;
+    padding: 7px 9px;
+  }
+
+  .objective-steps {
+    gap: 4px;
+  }
+
+  .objective-steps li {
+    gap: 4px;
+    font-size: 5.5px;
   }
 
   .environment-footer {

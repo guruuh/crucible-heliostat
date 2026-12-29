@@ -18,6 +18,14 @@ const gravityActionReadout = document.querySelector("#gravity-action-readout");
 const gravityProgress = [...document.querySelectorAll(".gravity-progress > span")];
 const slagTemperatureReadout = document.querySelector("#slag-temperature");
 const slagStatus = document.querySelector("#slag-status");
+const stageObjectives = document.querySelector("#stage-objectives");
+const objectiveCount = document.querySelector("#objective-count");
+const objectiveCharge = document.querySelector("#objective-charge");
+const objectivePower = document.querySelector("#objective-power");
+const objectiveFlow = document.querySelector("#objective-flow");
+const flowHoldProgress = document.querySelector("#flow-hold-progress");
+const stageCompleteDialog = document.querySelector("#stage-complete-dialog");
+const replayLevelButton = document.querySelector("#replay-level");
 const desktopScene = document.querySelector(".foundry-art:not(.foundry-art-mobile)");
 const mobileScene = document.querySelector(".foundry-art-mobile");
 const operationNames = {
@@ -40,6 +48,8 @@ const slagRecoveryTemperature = isBeginnerStage ? 850 : 1000;
 const slagWarningTemperature = isBeginnerStage ? 1000 : 1100;
 const slagTemperatureLimit = 1600;
 const gravityDirections = ["DOWN", "LEFT", "UP", "RIGHT"];
+const energyObjectiveTarget = 50;
+const flowHoldTarget = 15;
 
 const locationTitle = document.querySelector(".location-card h1");
 const locationCoordinate = document.querySelector(".location-coordinate");
@@ -91,6 +101,9 @@ let isPaused = false;
 let isDragging = false;
 let isLoadActive = false;
 let isSlagBlocked = false;
+let hasChargedEnergy = false;
+let hasPoweredFurnace = false;
+let isStageComplete = false;
 let gravityActions = 0;
 let gravityIndex = 0;
 let position = 0.5;
@@ -99,16 +112,20 @@ let dragStartY = 0;
 let dragStartAngle = 0;
 let storedEnergy = startingEnergy;
 let currentSlagTemperature = 1284;
+let stableFlowSeconds = 0;
 let lastFrameTime = 0;
 let lastChargingCount = -1;
 let lastDisplayedEnergy = -1;
 let lastDisplayedGeneration = -1;
 let lastDisplayedLoad = -1;
 let lastDisplayedSlagTemperature = -1;
+let lastDisplayedFlowSeconds = -1;
+let lastDisplayedObjectiveCount = -1;
 
 locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
 locationCoordinate.textContent = `N 37° 14' 08" / ARRAY LEVEL ${activeLevel}`;
 stageBriefing.hidden = !isBeginnerStage;
+stageObjectives.hidden = !isBeginnerStage;
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
@@ -379,6 +396,63 @@ function updateStageBriefing(chargingCount) {
   }
 }
 
+function updateBeginnerObjectives(elapsedSeconds) {
+  if (!isBeginnerStage || isStageComplete) {
+    return;
+  }
+
+  if (storedEnergy >= energyObjectiveTarget) {
+    hasChargedEnergy = true;
+  }
+  if (isLoadActive) {
+    hasPoweredFurnace = true;
+  }
+
+  const stableFlow =
+    hasChargedEnergy &&
+    hasPoweredFurnace &&
+    isLoadActive &&
+    !isSlagBlocked &&
+    currentSlagTemperature > slagWarningTemperature;
+  stableFlowSeconds = stableFlow
+    ? Math.min(flowHoldTarget, stableFlowSeconds + elapsedSeconds)
+    : 0;
+
+  const objectiveStates = [
+    { element: objectiveCharge, complete: hasChargedEnergy },
+    { element: objectivePower, complete: hasPoweredFurnace },
+    { element: objectiveFlow, complete: stableFlowSeconds >= flowHoldTarget },
+  ];
+  const completedCount = objectiveStates.filter(({ complete }) => complete).length;
+  if (completedCount !== lastDisplayedObjectiveCount) {
+    objectiveCount.textContent = `${completedCount} / 3 COMPLETE`;
+    lastDisplayedObjectiveCount = completedCount;
+  }
+
+  const activeIndex = objectiveStates.findIndex(({ complete }) => !complete);
+  objectiveStates.forEach(({ element, complete }, index) => {
+    element.classList.toggle("is-complete", complete);
+    element.classList.toggle("is-current", !complete && index === activeIndex);
+    if (!complete && index === activeIndex) {
+      element.setAttribute("aria-current", "step");
+    } else {
+      element.removeAttribute("aria-current");
+    }
+  });
+
+  const displayedFlowSeconds = Math.floor(stableFlowSeconds);
+  if (displayedFlowSeconds !== lastDisplayedFlowSeconds) {
+    flowHoldProgress.textContent =
+      `${displayedFlowSeconds} / ${flowHoldTarget} SEC`;
+    lastDisplayedFlowSeconds = displayedFlowSeconds;
+  }
+
+  if (completedCount === objectiveStates.length) {
+    isStageComplete = true;
+    stageCompleteDialog.showModal();
+  }
+}
+
 powerToggle.addEventListener("click", () => {
   registerPlayerAction();
   if (isLoadActive) {
@@ -389,6 +463,14 @@ powerToggle.addEventListener("click", () => {
 
   powerToggle.textContent = isLoadActive ? "SHED FURNACE LOAD" : "POWER FURNACE";
   powerToggle.setAttribute("aria-pressed", String(isLoadActive));
+});
+
+stageCompleteDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
+
+replayLevelButton.addEventListener("click", () => {
+  window.location.reload();
 });
 
 function setMirrorAngle(nextAngle) {
@@ -566,6 +648,11 @@ window.addEventListener("resize", () => {
 
 setMirrorAngle(isBeginnerStage && !isMobileLayout() ? -19 : 0);
 function animateSunlight(timestamp) {
+  if (isStageComplete) {
+    window.requestAnimationFrame(animateSunlight);
+    return;
+  }
+
   const sceneStates = updateSunlight();
   const elapsedSeconds = lastFrameTime === 0
     ? 0
@@ -573,6 +660,7 @@ function animateSunlight(timestamp) {
   lastFrameTime = timestamp;
   updateCollectedEnergy(sceneStates, elapsedSeconds);
   updateSlagSystem(elapsedSeconds);
+  updateBeginnerObjectives(elapsedSeconds);
   window.requestAnimationFrame(animateSunlight);
 }
 
