@@ -9,7 +9,8 @@ dependencies.
 The main menu includes selectable levels, instructions, credits, and optional
 synthesized ambient audio with volume control. Starting a game enters the
 foundry in a ready pause state. Start/resume and pause controls stop or continue
-the simulation, and reset reloads the selected level. Once started, the
+the simulation; press P to toggle pause or resume, and reset reloads the
+selected level. Once started, the
 collector moves on autopilot until controlled with A/D,
 the arrow keys, or mouse click-and-drag. W/S, the up/down arrows, vertical
 mouse dragging, and the mirror-angle slider rotate the reflector array. The

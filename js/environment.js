@@ -1062,15 +1062,25 @@ mirrorAngleInput.addEventListener("change", registerPlayerAction);
 });
 
 window.addEventListener("keydown", (event) => {
-  if (isGamePaused || isStageComplete) {
-    return;
-  }
-
   const target = event.target;
   if (
     target instanceof HTMLElement &&
     target.closest("a, button, input, textarea, select, [contenteditable='true']")
   ) {
+    return;
+  }
+
+  if (isStageComplete) {
+    return;
+  }
+
+  if (event.key.toLowerCase() === "p") {
+    event.preventDefault();
+    setGamePaused(!isGamePaused);
+    return;
+  }
+
+  if (isGamePaused) {
     return;
   }
 
