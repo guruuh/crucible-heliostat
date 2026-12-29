@@ -5,6 +5,10 @@ const collectorToggle = document.querySelector("#collector-toggle");
 const collectorState = document.querySelector("#collector-state");
 const mirrorAngleInput = document.querySelector("#mirror-angle");
 const mirrorAngleReadout = document.querySelector("#mirror-angle-value");
+const energyMeter = document.querySelector("#energy-meter");
+const energyFill = document.querySelector("#energy-fill");
+const energyValue = document.querySelector("#energy-value");
+const energyStatus = document.querySelector("#energy-status");
 const desktopScene = document.querySelector(".foundry-art:not(.foundry-art-mobile)");
 const mobileScene = document.querySelector(".foundry-art-mobile");
 const operationNames = {
@@ -31,19 +35,31 @@ const lightingScenes = [
     coneSelector: ".solar-input-cone",
     lineSelector: ".solar-input-line",
     contactSelector: ".sunlight-contact",
+    beamLength: 780,
+    collectors: [
+      { selector: ".energy-collector-alpha", x: 655, y: 540, radius: 24 },
+      { selector: ".energy-collector-beta", x: 820, y: 578, radius: 26 },
+      { selector: ".energy-collector-gamma", x: 950, y: 608, radius: 26 },
+    ],
   },
   {
     scene: mobileScene,
-    source: { x: 320, y: 252 },
+    source: { x: 360, y: 252 },
     mirror: { x: 203, y: 347 },
-    baseTilt: -54,
-    target: { x: 116, y: 575 },
+    baseTilt: -52,
+    target: { x: 96, y: 640 },
     collectorSelector: ".mobile-collector-traveler",
     mirrorSelector: ".mobile-collector-mirror",
     beamSelector: ".mobile-collector-beam-angle",
     coneSelector: ".mobile-solar-input-cone",
     lineSelector: ".mobile-solar-input-line",
     contactSelector: ".mobile-sunlight-contact",
+    beamLength: 330,
+    collectors: [
+      { selector: ".mobile-energy-collector-alpha", x: 160, y: 470, radius: 15 },
+      { selector: ".mobile-energy-collector-beta", x: 125, y: 585, radius: 15 },
+      { selector: ".mobile-energy-collector-gamma", x: 96, y: 641, radius: 15 },
+    ],
   },
 ];
 let isManual = false;
@@ -53,6 +69,10 @@ let position = 0.5;
 let mirrorAngle = 0;
 let dragStartY = 0;
 let dragStartAngle = 0;
+let storedEnergy = 0;
+let lastFrameTime = 0;
+let lastChargingCount = -1;
+let lastDisplayedEnergy = -1;
 
 if (requestedLevel && operationNames[requestedLevel]) {
   locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
@@ -149,10 +169,70 @@ function updateSceneLighting(configuration) {
     "transform",
     `rotate(${format(beamCorrection)} ${configuration.mirror.x} ${configuration.mirror.y})`,
   );
+  return { configuration, mirrorX, mirrorY, outgoingAngle };
 }
 
 function updateSunlight() {
-  lightingScenes.forEach(updateSceneLighting);
+  return lightingScenes.map(updateSceneLighting);
+}
+
+function updateCollectedEnergy(sceneStates, elapsedSeconds) {
+  let chargingCount = 0;
+  const activeScene = isMobileLayout() ? mobileScene : desktopScene;
+
+  sceneStates.forEach(({ configuration, mirrorX, mirrorY, outgoingAngle }) => {
+    const angle = outgoingAngle * (Math.PI / 180);
+    const directionX = Math.cos(angle);
+    const directionY = Math.sin(angle);
+
+    configuration.collectors.forEach((collector) => {
+      const element = configuration.scene.querySelector(collector.selector);
+      if (configuration.scene !== activeScene) {
+        element.classList.remove("is-charging");
+        return;
+      }
+
+      const collectorX = collector.x + getTranslation(element);
+      const offsetX = collectorX - mirrorX;
+      const offsetY = collector.y - mirrorY;
+      const distanceAlongBeam = offsetX * directionX + offsetY * directionY;
+      const distanceFromBeam = Math.abs(offsetX * directionY - offsetY * directionX);
+      const beamRadius = collector.radius + Math.min(18 + distanceAlongBeam * 0.04, 44);
+      const isReceiving =
+        distanceAlongBeam > 0 &&
+        distanceAlongBeam < configuration.beamLength &&
+        distanceFromBeam < beamRadius;
+
+      element.classList.toggle("is-charging", isReceiving);
+      if (isReceiving) {
+        chargingCount += 1;
+      }
+    });
+  });
+
+  if (chargingCount > 0 && elapsedSeconds > 0) {
+    storedEnergy = Math.min(100, storedEnergy + chargingCount * elapsedSeconds * 5);
+  }
+
+  const displayedEnergy = Math.floor(storedEnergy);
+  if (displayedEnergy !== lastDisplayedEnergy) {
+    energyValue.textContent = `${displayedEnergy}%`;
+    energyMeter.setAttribute("aria-valuenow", String(displayedEnergy));
+    energyFill.style.width = `${displayedEnergy}%`;
+    lastDisplayedEnergy = displayedEnergy;
+  }
+
+  const status = chargingCount > 0
+    ? storedEnergy >= 100
+      ? "ARRAY CHARGED"
+      : `COLLECTING · ${chargingCount} RECEIVER${chargingCount === 1 ? "" : "S"}`
+    : storedEnergy > 0
+      ? `ENERGY STORED · ${displayedEnergy}%`
+      : "ALIGN BEAM WITH A MOVING RECEIVER";
+
+  if (energyStatus.textContent !== status) {
+    energyStatus.textContent = status;
+  }
 }
 
 function setMirrorAngle(nextAngle) {
@@ -322,8 +402,13 @@ window.addEventListener("resize", () => {
 });
 
 setMirrorAngle(0);
-function animateSunlight() {
-  updateSunlight();
+function animateSunlight(timestamp) {
+  const sceneStates = updateSunlight();
+  const elapsedSeconds = lastFrameTime === 0
+    ? 0
+    : clamp((timestamp - lastFrameTime) / 1000, 0, 0.1);
+  lastFrameTime = timestamp;
+  updateCollectedEnergy(sceneStates, elapsedSeconds);
   window.requestAnimationFrame(animateSunlight);
 }
 

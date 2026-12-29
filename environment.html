@@ -232,6 +232,39 @@
           <path d="M735 587H758M1227 623H1258" stroke="#b8c0b7" stroke-width="5"/>
         </g>
 
+        <g class="energy-collector-tracks" aria-hidden="true">
+          <path d="M505 558H802M674 595H1015M892 628H1312" stroke="#11191b" stroke-width="12"/>
+          <path d="M505 554H802M674 591H1015M892 624H1312" stroke="#84908b" stroke-width="3"/>
+          <path d="M524 546V563M783 546V563M694 583V600M995 583V600M914 616V633M1290 616V633" stroke="#c29c68" stroke-width="3"/>
+        </g>
+        <g class="energy-collector energy-collector-alpha" data-energy-collector="alpha">
+          <path d="M621 541H689V554H621Z" fill="#182326" stroke="#87938e" stroke-width="3"/>
+          <path d="M628 538L638 519H672L682 538Z" fill="#29383a" stroke="#a8b4a8" stroke-width="3"/>
+          <path d="M641 523H669L676 536H634Z" fill="#91ada7" stroke="#e6eed9" stroke-opacity=".74" stroke-width="2"/>
+          <path d="M644 526H653M658 526H669" stroke="#f1f5df" stroke-opacity=".82" stroke-width="2"/>
+          <circle class="energy-core" cx="655" cy="540" r="7" fill="#7ed9d0"/>
+          <circle cx="631" cy="555" r="6" fill="#0a1012" stroke="#d1aa72" stroke-width="3"/>
+          <circle cx="679" cy="555" r="6" fill="#0a1012" stroke="#d1aa72" stroke-width="3"/>
+        </g>
+        <g class="energy-collector energy-collector-beta" data-energy-collector="beta">
+          <path d="M785 577H855V590H785Z" fill="#182326" stroke="#87938e" stroke-width="3"/>
+          <path d="M791 574L802 551H838L849 574Z" fill="#29383a" stroke="#a8b4a8" stroke-width="3"/>
+          <path d="M805 555H835L843 572H797Z" fill="#b59770" stroke="#f3dfb6" stroke-opacity=".76" stroke-width="2"/>
+          <path d="M809 558H818M824 558H835" stroke="#fff3d3" stroke-opacity=".84" stroke-width="2"/>
+          <circle class="energy-core" cx="820" cy="578" r="7" fill="#ffb15f"/>
+          <circle cx="795" cy="591" r="6" fill="#0a1012" stroke="#d1aa72" stroke-width="3"/>
+          <circle cx="845" cy="591" r="6" fill="#0a1012" stroke="#d1aa72" stroke-width="3"/>
+        </g>
+        <g class="energy-collector energy-collector-gamma" data-energy-collector="gamma">
+          <path d="M914 607H986V620H914Z" fill="#182326" stroke="#87938e" stroke-width="3"/>
+          <path d="M921 604L932 581H968L979 604Z" fill="#29383a" stroke="#a8b4a8" stroke-width="3"/>
+          <path d="M935 585H965L973 602H927Z" fill="#9aaba3" stroke="#eff0d6" stroke-opacity=".74" stroke-width="2"/>
+          <path d="M939 588H948M954 588H965" stroke="#fff4ce" stroke-opacity=".84" stroke-width="2"/>
+          <circle class="energy-core" cx="950" cy="608" r="7" fill="#7ed9d0"/>
+          <circle cx="924" cy="621" r="6" fill="#0a1012" stroke="#d1aa72" stroke-width="3"/>
+          <circle cx="976" cy="621" r="6" fill="#0a1012" stroke="#d1aa72" stroke-width="3"/>
+        </g>
+
         <g class="slag-channel">
           <path d="M436 687H753V649H976Q1000 649 1000 673V707H1324"
             fill="none" stroke="#101719" stroke-width="66" stroke-linejoin="round"/>
@@ -332,8 +365,8 @@
           <path d="M256 205H378V344H256Z" fill="#0b1416" stroke="#7c8985" stroke-width="7"/>
           <path d="M266 215H368V335H266Z" fill="#bfd9ca" opacity=".19"/>
           <path d="M267 216H367V333H267Z" fill="url(#mobile-sunlight)"/>
-          <circle cx="320" cy="252" r="25" fill="#fff0c2" opacity=".62" filter="url(#mobile-glow)"/>
-          <circle cx="320" cy="252" r="10" fill="#fff8dc"/>
+          <circle cx="360" cy="252" r="25" fill="#fff0c2" opacity=".62" filter="url(#mobile-glow)"/>
+          <circle cx="360" cy="252" r="10" fill="#fff8dc"/>
           <path d="M294 216V334M320 216V334M346 216V334M267 244H367M267 275H367M267 305H367" stroke="#2d4141" stroke-width="5" opacity=".88"/>
           <path d="M268 220H366" stroke="#eff3dc" stroke-opacity=".45" stroke-width="3"/>
         </g>
@@ -342,17 +375,17 @@
           <path d="M294 341L213 507M338 341L368 502" stroke="#fff0c7" stroke-opacity=".2" stroke-width="2"/>
         </g>
         <g class="mobile-solar-input-system" aria-hidden="true">
-          <path class="mobile-solar-input-cone" d="M320 252L203 337L203 357Z" fill="url(#mobile-sunlight)"/>
-          <path class="mobile-solar-input-line" d="M320 252L203 347" stroke="#fff2cb" stroke-opacity=".56" stroke-width="2"/>
+          <path class="mobile-solar-input-cone" d="M360 252L203 337L203 357Z" fill="url(#mobile-sunlight)"/>
+          <path class="mobile-solar-input-line" d="M360 252L203 347" stroke="#fff2cb" stroke-opacity=".56" stroke-width="2"/>
           <circle class="mobile-sunlight-contact" cx="203" cy="347" r="5" fill="#fff8d9" filter="url(#mobile-glow)"/>
         </g>
 
         <g class="mobile-collector-lightpath" aria-hidden="true">
           <g class="mobile-collector-beam-angle" transform="rotate(0 203 347)">
-            <path d="M203 347L102 565L132 585Z" fill="url(#mobile-sunlight)" opacity=".9"/>
-            <path d="M203 347L116 575" stroke="#ffedbb" stroke-opacity=".4" stroke-width="3"/>
-            <ellipse class="beam-impact" cx="116" cy="575" rx="42" ry="13" fill="#ff923b" opacity=".46" filter="url(#mobile-glow)"/>
-            <ellipse class="beam-impact-core" cx="116" cy="575" rx="19" ry="6" fill="#fff0a6" opacity=".62" filter="url(#mobile-glow)"/>
+            <path d="M203 347L80 625L112 655Z" fill="url(#mobile-sunlight)" opacity=".9"/>
+            <path d="M203 347L96 640" stroke="#ffedbb" stroke-opacity=".4" stroke-width="3"/>
+            <ellipse class="beam-impact" cx="96" cy="640" rx="42" ry="13" fill="#ff923b" opacity=".46" filter="url(#mobile-glow)"/>
+            <ellipse class="beam-impact-core" cx="96" cy="640" rx="19" ry="6" fill="#fff0a6" opacity=".62" filter="url(#mobile-glow)"/>
           </g>
         </g>
 
@@ -427,6 +460,36 @@
           <path d="M5 284H35M207 287H237" stroke="#b0b9ae" stroke-width="4"/>
         </g>
 
+        <g class="mobile-energy-collector-tracks" aria-hidden="true">
+          <path d="M65 482H250M28 598H185M26 654H154" stroke="#11191b" stroke-width="9"/>
+          <path d="M65 478H250M28 594H185M26 650H154" stroke="#83908b" stroke-width="2"/>
+          <path d="M76 473V487M238 473V487M38 589V603M175 589V603M36 645V659M145 645V659" stroke="#c29c68" stroke-width="2"/>
+        </g>
+        <g class="energy-collector mobile-energy-collector-alpha" data-energy-collector="alpha">
+          <path d="M136 470H184V480H136Z" fill="#182326" stroke="#87938e" stroke-width="2"/>
+          <path d="M141 468L148 452H172L179 468Z" fill="#29383a" stroke="#a8b4a8" stroke-width="2"/>
+          <path d="M150 455H170L175 466H145Z" fill="#91ada7" stroke="#e6eed9" stroke-opacity=".74" stroke-width="1.5"/>
+          <circle class="energy-core" cx="160" cy="470" r="5" fill="#7ed9d0"/>
+          <circle cx="143" cy="481" r="4" fill="#0a1012" stroke="#d1aa72" stroke-width="2"/>
+          <circle cx="177" cy="481" r="4" fill="#0a1012" stroke="#d1aa72" stroke-width="2"/>
+        </g>
+        <g class="energy-collector mobile-energy-collector-beta" data-energy-collector="beta">
+          <path d="M99 584H151V595H99Z" fill="#182326" stroke="#87938e" stroke-width="2"/>
+          <path d="M104 582L112 562H138L146 582Z" fill="#29383a" stroke="#a8b4a8" stroke-width="2"/>
+          <path d="M114 565H136L142 580H108Z" fill="#b59770" stroke="#f3dfb6" stroke-opacity=".76" stroke-width="1.5"/>
+          <circle class="energy-core" cx="125" cy="585" r="5" fill="#ffb15f"/>
+          <circle cx="106" cy="596" r="4" fill="#0a1012" stroke="#d1aa72" stroke-width="2"/>
+          <circle cx="144" cy="596" r="4" fill="#0a1012" stroke="#d1aa72" stroke-width="2"/>
+        </g>
+        <g class="energy-collector mobile-energy-collector-gamma" data-energy-collector="gamma">
+          <path d="M70 640H122V651H70Z" fill="#182326" stroke="#87938e" stroke-width="2"/>
+          <path d="M75 638L83 618H109L117 638Z" fill="#29383a" stroke="#a8b4a8" stroke-width="2"/>
+          <path d="M85 621H107L113 636H79Z" fill="#9aaba3" stroke="#eff0d6" stroke-opacity=".74" stroke-width="1.5"/>
+          <circle class="energy-core" cx="96" cy="641" r="5" fill="#7ed9d0"/>
+          <circle cx="77" cy="652" r="4" fill="#0a1012" stroke="#d1aa72" stroke-width="2"/>
+          <circle cx="115" cy="652" r="4" fill="#0a1012" stroke="#d1aa72" stroke-width="2"/>
+        </g>
+
         <g class="mobile-slag-channel">
           <path d="M171 674H248V651H400" fill="none" stroke="#101719" stroke-width="47" stroke-linejoin="round"/>
           <path d="M171 674H248V651H400" fill="none" stroke="#737d78" stroke-width="35" stroke-linejoin="round"/>
@@ -494,6 +557,25 @@
         <div><span>SLAG FLOW</span><strong class="flowing-status">ACTIVE</strong></div>
       </aside>
 
+      <section class="energy-readout" aria-label="Captured solar energy">
+        <div class="energy-readout-heading">
+          <span><i aria-hidden="true"></i> ARRAY CHARGE</span>
+          <output id="energy-value" for="energy-meter">0%</output>
+        </div>
+        <div
+          class="energy-meter"
+          id="energy-meter"
+          role="meter"
+          aria-label="Energy collected by moving receivers"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span id="energy-fill"></span>
+        </div>
+        <p id="energy-status" aria-live="polite">ALIGN BEAM WITH A MOVING RECEIVER</p>
+      </section>
+
       <footer class="environment-footer">
         <div class="scene-legend">
           <span><i class="legend-sun"></i> SOLAR INPUT</span>
@@ -509,7 +591,7 @@
             <output id="mirror-angle-value" for="mirror-angle">0°</output>
           </label>
           <input id="mirror-angle" type="range" min="-35" max="35" step="1" value="0" aria-label="Mirror angle">
-          <span class="environment-build">LIGHT SYSTEM <span>06 / 06</span></span>
+          <span class="environment-build">ENERGY COLLECTION <span>07 / 07</span></span>
         </section>
       </footer>
     </main>
