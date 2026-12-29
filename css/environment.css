@@ -91,6 +91,34 @@ a:focus-visible {
   transform-origin: 0 0;
 }
 
+.solar-input-cone,
+.mobile-solar-input-cone {
+  animation: sunlight-breathe 4s ease-in-out infinite alternate;
+}
+
+.solar-input-line,
+.mobile-solar-input-line {
+  animation: ray-shimmer 2.8s ease-in-out infinite alternate;
+}
+
+.sunlight-contact,
+.mobile-sunlight-contact {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: contact-pulse 1.8s ease-in-out infinite;
+}
+
+.beam-impact,
+.beam-impact-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: impact-pulse 2.1s ease-in-out infinite alternate;
+}
+
+.beam-impact-core {
+  animation-delay: -0.5s;
+}
+
 .collector-traveler {
   transform-box: view-box;
   transform-origin: 0 0;
@@ -594,6 +622,51 @@ a:focus-visible {
   0%,
   100% {
     opacity: 0.62;
+  }
+
+  @keyframes sunlight-breathe {
+    from {
+      opacity: 0.42;
+    }
+
+    to {
+      opacity: 0.86;
+    }
+  }
+
+  @keyframes ray-shimmer {
+    from {
+      opacity: 0.34;
+    }
+
+    to {
+      opacity: 0.78;
+    }
+  }
+
+  @keyframes contact-pulse {
+    0%,
+    100% {
+      opacity: 0.52;
+      transform: scale(0.8);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes impact-pulse {
+    from {
+      opacity: 0.38;
+      transform: scale(0.88);
+    }
+
+    to {
+      opacity: 0.72;
+      transform: scale(1.12);
+    }
   }
 
   50% {

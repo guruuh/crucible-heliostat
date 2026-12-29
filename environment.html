@@ -109,8 +109,8 @@
           <path d="M1120 168H1370M1120 174H1370" stroke="#f1f5df" stroke-opacity=".38" stroke-width="3"/>
           <path d="M1120 376H1370" stroke="#f9b965" stroke-opacity=".64" stroke-width="4"/>
           <path d="M1110 390L1379 390" stroke="#bdc9be" stroke-opacity=".36" stroke-width="8"/>
-          <circle cx="1246" cy="214" r="40" fill="#fff1c1" opacity=".72" filter="url(#glow-wide)"/>
-          <circle cx="1246" cy="214" r="17" fill="#fff8d8"/>
+          <circle cx="1345" cy="214" r="40" fill="#fff1c1" opacity=".72" filter="url(#glow-wide)"/>
+          <circle cx="1345" cy="214" r="17" fill="#fff8d8"/>
           <path d="M1118 182L1184 182M1190 182L1230 182" stroke="white" stroke-opacity=".4" stroke-width="3"/>
         </g>
 
@@ -133,11 +133,18 @@
           <path d="M500 168V150M1424 168V150" stroke="#ffd08a" stroke-width="3"/>
         </g>
 
+        <g class="solar-input-system" aria-hidden="true">
+          <path class="solar-input-cone" d="M1345 214L973 226L973 250Z" fill="url(#sunbeam-gradient)"/>
+          <path class="solar-input-line" d="M1345 214L973 238" stroke="#fff2cb" stroke-opacity=".54" stroke-width="2"/>
+          <circle class="sunlight-contact" cx="973" cy="238" r="7" fill="#fff8d9" filter="url(#glow-small)"/>
+        </g>
+
         <g class="collector-lightpath" aria-hidden="true">
           <g class="collector-beam-angle" transform="rotate(0 973 238)">
-            <path d="M977 302L722 613H1130Z" fill="url(#reflected-beam)" opacity=".72"/>
-            <path d="M977 302L805 611M991 307L1008 610" stroke="#ffe9b6" stroke-opacity=".2" stroke-width="3" filter="url(#beam-soft)"/>
-            <ellipse cx="919" cy="612" rx="116" ry="24" fill="#ff8f39" opacity=".2" filter="url(#glow-wide)"/>
+            <path d="M973 238L264 522L336 598Z" fill="url(#reflected-beam)" opacity=".85"/>
+            <path d="M973 238L300 560" stroke="#fff0c1" stroke-opacity=".34" stroke-width="4" filter="url(#beam-soft)"/>
+            <ellipse class="beam-impact" cx="300" cy="560" rx="48" ry="19" fill="#ff9d49" opacity=".44" filter="url(#glow-wide)"/>
+            <ellipse class="beam-impact-core" cx="300" cy="560" rx="21" ry="8" fill="#fff0a6" opacity=".58" filter="url(#glow-small)"/>
           </g>
         </g>
 
@@ -148,7 +155,7 @@
           <circle cx="1062" cy="322" r="9" fill="#0a1012" stroke="#c39b69" stroke-width="4"/>
           <path d="M887 291L912 248H1039L1071 291Z" fill="url(#steel-gradient)" stroke="#9baaa4" stroke-width="4"/>
           <path d="M912 248L930 223H1020L1039 248Z" fill="#29383a" stroke="#869491" stroke-width="4"/>
-          <g class="collector-mirror" transform="rotate(0 973 238)">
+          <g class="collector-mirror" transform="rotate(-15 973 238)">
             <path d="M930 227H1018L1031 245H917Z" fill="#172326" stroke="#d5d8c5" stroke-opacity=".7" stroke-width="2"/>
             <path d="M932 230H953L961 243H923ZM958 230H983L990 243H966ZM988 230H1016L1025 243H995Z"
               fill="url(#steel-highlight)" stroke="#e8f0df" stroke-opacity=".65" stroke-width="1.5"/>
@@ -334,12 +341,18 @@
           <path d="M275 338L118 526H398L348 338Z" fill="url(#mobile-sunlight)" opacity=".82"/>
           <path d="M294 341L213 507M338 341L368 502" stroke="#fff0c7" stroke-opacity=".2" stroke-width="2"/>
         </g>
+        <g class="mobile-solar-input-system" aria-hidden="true">
+          <path class="mobile-solar-input-cone" d="M320 252L203 337L203 357Z" fill="url(#mobile-sunlight)"/>
+          <path class="mobile-solar-input-line" d="M320 252L203 347" stroke="#fff2cb" stroke-opacity=".56" stroke-width="2"/>
+          <circle class="mobile-sunlight-contact" cx="203" cy="347" r="5" fill="#fff8d9" filter="url(#mobile-glow)"/>
+        </g>
 
         <g class="mobile-collector-lightpath" aria-hidden="true">
           <g class="mobile-collector-beam-angle" transform="rotate(0 203 347)">
-            <path d="M201 400L110 554H320Z" fill="url(#mobile-sunlight)" opacity=".88"/>
-            <path d="M201 400L150 547M207 401L272 547" stroke="#ffedbb" stroke-opacity=".24" stroke-width="2"/>
-            <ellipse cx="213" cy="551" rx="72" ry="14" fill="#ff923b" opacity=".25" filter="url(#mobile-glow)"/>
+            <path d="M203 347L102 565L132 585Z" fill="url(#mobile-sunlight)" opacity=".9"/>
+            <path d="M203 347L116 575" stroke="#ffedbb" stroke-opacity=".4" stroke-width="3"/>
+            <ellipse class="beam-impact" cx="116" cy="575" rx="42" ry="13" fill="#ff923b" opacity=".46" filter="url(#mobile-glow)"/>
+            <ellipse class="beam-impact-core" cx="116" cy="575" rx="19" ry="6" fill="#fff0a6" opacity=".62" filter="url(#mobile-glow)"/>
           </g>
         </g>
 
@@ -353,7 +366,7 @@
           <circle cx="236" cy="407" r="7" fill="#0a1012" stroke="#d3a268" stroke-width="3"/>
           <path d="M158 389L173 356H229L246 389Z" fill="url(#mobile-metal)" stroke="#9ba9a2" stroke-width="3"/>
           <path d="M177 356L188 337H216L228 356Z" fill="#253437" stroke="#9daaa1" stroke-width="3"/>
-          <g class="mobile-collector-mirror" transform="rotate(0 203 347)">
+          <g class="mobile-collector-mirror" transform="rotate(-54 203 347)">
             <path d="M188 341H216L224 354H181Z" fill="#172326" stroke="#edf0dc" stroke-opacity=".8" stroke-width="2"/>
             <path d="M190 343H198L202 352H185ZM200 343H208L211 352H204ZM210 343H216L221 352H213Z"
               fill="#b5c9c0" stroke="#eff3dc" stroke-opacity=".76" stroke-width="1.2"/>
@@ -496,7 +509,7 @@
             <output id="mirror-angle-value" for="mirror-angle">0°</output>
           </label>
           <input id="mirror-angle" type="range" min="-35" max="35" step="1" value="0" aria-label="Mirror angle">
-          <span class="environment-build">REFLECTOR ARRAY <span>05 / 05</span></span>
+          <span class="environment-build">LIGHT SYSTEM <span>06 / 06</span></span>
         </section>
       </footer>
     </main>

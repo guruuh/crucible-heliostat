@@ -18,6 +18,34 @@ const operationName = operationNames[requestedLevel] || operationNames["01"];
 const locationTitle = document.querySelector(".location-card h1");
 const desktopRange = { min: -225, max: 250, left: 500, right: 1425 };
 const mobileRange = { min: -72, max: 72, left: 32, right: 368 };
+const lightingScenes = [
+  {
+    scene: desktopScene,
+    source: { x: 1345, y: 214 },
+    mirror: { x: 973, y: 238 },
+    baseTilt: -15,
+    target: { x: 300, y: 560 },
+    collectorSelector: ".collector-traveler",
+    mirrorSelector: ".collector-mirror",
+    beamSelector: ".collector-beam-angle",
+    coneSelector: ".solar-input-cone",
+    lineSelector: ".solar-input-line",
+    contactSelector: ".sunlight-contact",
+  },
+  {
+    scene: mobileScene,
+    source: { x: 320, y: 252 },
+    mirror: { x: 203, y: 347 },
+    baseTilt: -54,
+    target: { x: 116, y: 575 },
+    collectorSelector: ".mobile-collector-traveler",
+    mirrorSelector: ".mobile-collector-mirror",
+    beamSelector: ".mobile-collector-beam-angle",
+    coneSelector: ".mobile-solar-input-cone",
+    lineSelector: ".mobile-solar-input-line",
+    contactSelector: ".mobile-sunlight-contact",
+  },
+];
 let isManual = false;
 let isPaused = false;
 let isDragging = false;
@@ -61,24 +89,79 @@ function applyPosition() {
     `translateX(${mobileX}px)`;
   mobileScene.querySelector(".mobile-collector-lightpath").style.transform =
     `translateX(${mobileX}px)`;
+  updateSunlight();
+}
+
+function normalizeDegrees(angle) {
+  return ((angle + 180) % 360 + 360) % 360 - 180;
+}
+
+function updateSceneLighting(configuration) {
+  const collectorX = getTranslation(
+    configuration.scene.querySelector(configuration.collectorSelector),
+  );
+  const mirrorX = configuration.mirror.x + collectorX;
+  const mirrorY = configuration.mirror.y;
+  const rayX = mirrorX - configuration.source.x;
+  const rayY = mirrorY - configuration.source.y;
+  const rayLength = Math.hypot(rayX, rayY);
+  const normalX = -rayY / rayLength;
+  const normalY = rayX / rayLength;
+  const halfWidth = configuration.scene === mobileScene ? 8 : 12;
+  const edgeOne = {
+    x: mirrorX + normalX * halfWidth,
+    y: mirrorY + normalY * halfWidth,
+  };
+  const edgeTwo = {
+    x: mirrorX - normalX * halfWidth,
+    y: mirrorY - normalY * halfWidth,
+  };
+  const cone = configuration.scene.querySelector(configuration.coneSelector);
+  const ray = configuration.scene.querySelector(configuration.lineSelector);
+  const contact = configuration.scene.querySelector(configuration.contactSelector);
+  const mirror = configuration.scene.querySelector(configuration.mirrorSelector);
+  const reflectedBeam = configuration.scene.querySelector(configuration.beamSelector);
+  const incidentAngle = Math.atan2(rayY, rayX) * (180 / Math.PI);
+  const surfaceAngle = configuration.baseTilt + mirrorAngle;
+  const outgoingAngle = 2 * surfaceAngle - incidentAngle;
+  const targetAngle =
+    Math.atan2(
+      configuration.target.y - configuration.mirror.y,
+      configuration.target.x - configuration.mirror.x,
+    ) * (180 / Math.PI);
+  const beamCorrection = normalizeDegrees(outgoingAngle - targetAngle);
+  const format = (value) => Number(value.toFixed(2));
+
+  cone.setAttribute(
+    "d",
+    `M${configuration.source.x} ${configuration.source.y}L${format(edgeOne.x)} ${format(edgeOne.y)}L${format(edgeTwo.x)} ${format(edgeTwo.y)}Z`,
+  );
+  ray.setAttribute(
+    "d",
+    `M${configuration.source.x} ${configuration.source.y}L${format(mirrorX)} ${mirrorY}`,
+  );
+  contact.setAttribute("cx", String(format(mirrorX)));
+  mirror.setAttribute(
+    "transform",
+    `rotate(${surfaceAngle} ${configuration.mirror.x} ${configuration.mirror.y})`,
+  );
+  reflectedBeam.setAttribute(
+    "transform",
+    `rotate(${format(beamCorrection)} ${configuration.mirror.x} ${configuration.mirror.y})`,
+  );
+}
+
+function updateSunlight() {
+  lightingScenes.forEach(updateSceneLighting);
 }
 
 function setMirrorAngle(nextAngle) {
   mirrorAngle = clamp(nextAngle, -35, 35);
-  const reflectedAngle = mirrorAngle * 2;
-
-  desktopScene.querySelector(".collector-mirror")
-    .setAttribute("transform", `rotate(${mirrorAngle} 973 238)`);
-  desktopScene.querySelector(".collector-beam-angle")
-    .setAttribute("transform", `rotate(${reflectedAngle} 973 238)`);
-  mobileScene.querySelector(".mobile-collector-mirror")
-    .setAttribute("transform", `rotate(${mirrorAngle} 203 347)`);
-  mobileScene.querySelector(".mobile-collector-beam-angle")
-    .setAttribute("transform", `rotate(${reflectedAngle} 203 347)`);
 
   mirrorAngleInput.value = String(Math.round(mirrorAngle));
   mirrorAngleReadout.value = `${Math.round(mirrorAngle)}°`;
   mirrorAngleReadout.textContent = `${Math.round(mirrorAngle)}°`;
+  updateSunlight();
 }
 
 function updateControlReadout() {
@@ -239,3 +322,9 @@ window.addEventListener("resize", () => {
 });
 
 setMirrorAngle(0);
+function animateSunlight() {
+  updateSunlight();
+  window.requestAnimationFrame(animateSunlight);
+}
+
+window.requestAnimationFrame(animateSunlight);
