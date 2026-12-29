@@ -1,25 +1,32 @@
 # Crucible Heliostat
 
-Phase 2 builds a futuristic industrial main menu on the project's static web
-foundation. It uses plain HTML, CSS, and JavaScript, with no build step or
-package dependencies.
+Phases 2–5 build a futuristic industrial main menu and a detailed, animated 2D
+foundry environment with keyboard and mouse collector and mirror controls.
+The project uses plain HTML, CSS, JavaScript, and inline SVG, with no build
+step or package dependencies.
 
-The menu includes an animated background, start-game briefing, selectable
-levels, instructions, credits, and optional synthesized ambient audio with
-volume control.
+The main menu includes selectable levels, instructions, credits, and optional
+synthesized ambient audio with volume control. Starting a game enters the
+foundry, where the collector moves on autopilot until controlled with A/D,
+the arrow keys, or mouse click-and-drag. W/S, the up/down arrows, vertical
+mouse dragging, and the mirror-angle slider rotate the reflector array. The
+HUD can return the collector to autopilot.
 
 ## Project structure
 
 ```text
 .
 ├── index.html
+├── environment.html
 ├── README.md
 ├── assets/
 │   ├── icons/
 │   └── images/
 ├── css/
+│   ├── environment.css
 │   └── style.css
 └── js/
+    ├── environment.js
     └── script.js
 ```
 

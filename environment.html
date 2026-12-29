@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Explore the foundry environment of Crucible Heliostat."
+    >
+    <meta name="theme-color" content="#0a1012">
+    <title>Foundry | Crucible Heliostat</title>
+    <link rel="stylesheet" href="css/environment.css">
+    <script src="js/environment.js" defer></script>
+  </head>
+  <body>
+    <main class="foundry" id="foundry">
+      <svg
+        class="foundry-art"
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="xMidYMid slice"
+        role="img"
+        aria-labelledby="scene-title scene-description"
+      >
+        <title id="scene-title">The Crucible Heliostat foundry</title>
+        <desc id="scene-description">
+          A vast iron foundry with a glowing furnace, flowing molten slag,
+          elevated machinery and platforms, shafts of sunlight, and a moving
+          solar collector on an overhead rail.
+        </desc>
+        <defs>
+          <linearGradient id="wall-gradient" x1="0" y1="0" x2="0.7" y2="1">
+            <stop offset="0" stop-color="#243337"/>
+            <stop offset="0.55" stop-color="#182427"/>
+            <stop offset="1" stop-color="#0a1012"/>
+          </linearGradient>
+          <linearGradient id="steel-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#647377"/>
+            <stop offset="0.17" stop-color="#313f42"/>
+            <stop offset="0.55" stop-color="#1c292c"/>
+            <stop offset="1" stop-color="#101719"/>
+          </linearGradient>
+          <linearGradient id="steel-highlight" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#202d30"/>
+            <stop offset="0.48" stop-color="#879595"/>
+            <stop offset="0.54" stop-color="#435255"/>
+            <stop offset="1" stop-color="#172225"/>
+          </linearGradient>
+          <linearGradient id="sunbeam-gradient" x1="0" y1="0" x2="0.38" y2="1">
+            <stop offset="0" stop-color="#ffe5a8" stop-opacity="0.38"/>
+            <stop offset="0.62" stop-color="#ffb85c" stop-opacity="0.12"/>
+            <stop offset="1" stop-color="#ff8039" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="reflected-beam" x1="0" y1="0" x2="-0.2" y2="1">
+            <stop offset="0" stop-color="#fff0bf" stop-opacity="0.42"/>
+            <stop offset="0.72" stop-color="#ff9b48" stop-opacity="0.14"/>
+            <stop offset="1" stop-color="#ff762f" stop-opacity="0.03"/>
+          </linearGradient>
+          <linearGradient id="molten-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3a0"/>
+            <stop offset="0.25" stop-color="#ffc24f"/>
+            <stop offset="1" stop-color="#e54e20"/>
+          </linearGradient>
+          <linearGradient id="window-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e9f4df" stop-opacity="0.94"/>
+            <stop offset="0.45" stop-color="#a7d8d1" stop-opacity="0.42"/>
+            <stop offset="1" stop-color="#617f7b" stop-opacity="0.06"/>
+          </linearGradient>
+          <pattern id="wall-panels" width="140" height="130" patternUnits="userSpaceOnUse">
+            <path d="M0 2H136V126H0Z" fill="none" stroke="#a0b3af" stroke-opacity=".07" stroke-width="2"/>
+            <path d="M12 15H124M12 111H124" stroke="#d3e0d6" stroke-opacity=".035"/>
+            <circle cx="12" cy="14" r="2" fill="#b9c8c4" fill-opacity=".16"/>
+            <circle cx="124" cy="114" r="2" fill="#b9c8c4" fill-opacity=".12"/>
+          </pattern>
+          <filter id="glow-wide" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="18" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow-small" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="beam-soft">
+            <feGaussianBlur stdDeviation="10"/>
+          </filter>
+        </defs>
+
+        <rect width="1600" height="900" fill="url(#wall-gradient)"/>
+        <path d="M0 0H1600V122L1450 190H1040L875 138H0Z" fill="#151f22"/>
+        <path d="M0 116H1600V142H0Z" fill="#334245"/>
+        <path d="M0 139H1600V146H0Z" fill="#81908d" opacity=".45"/>
+
+        <g class="distant-architecture">
+          <path d="M0 170H1600V680H0Z" fill="url(#wall-panels)" opacity=".62"/>
+          <path d="M0 176H1600" stroke="#81928e" stroke-opacity=".32" stroke-width="8"/>
+          <path d="M72 150V657M620 148V560M1490 148V584" stroke="#10181a" stroke-width="42"/>
+          <path d="M72 150V657M620 148V560M1490 148V584" stroke="#657477" stroke-opacity=".52" stroke-width="5"/>
+          <path d="M93 150V657M642 148V560M1512 148V584" stroke="#a0afab" stroke-opacity=".26" stroke-width="2"/>
+          <path d="M0 270H1600M0 416H1600" stroke="#526064" stroke-opacity=".32" stroke-width="6"/>
+          <path d="M0 275H1600M0 421H1600" stroke="#a0afab" stroke-opacity=".12" stroke-width="2"/>
+          <path d="M140 180L180 270M380 180L340 270M710 180L750 270M1300 180L1260 270M1530 180L1500 270" stroke="#657477" stroke-opacity=".42" stroke-width="4"/>
+          <path d="M180 180L140 270M340 180L380 270M750 180L710 270M1260 180L1300 270M1500 180L1530 270" stroke="#657477" stroke-opacity=".42" stroke-width="4"/>
+        </g>
+
+        <g class="sun-window">
+          <path d="M1092 142H1398V394H1092Z" fill="#0b1416" stroke="#788986" stroke-width="11"/>
+          <path d="M1111 161H1379V382H1111Z" fill="url(#window-gradient)"/>
+          <path d="M1111 161H1379V382H1111Z" fill="#b9e4db" opacity=".15"/>
+          <path d="M1177 161V382M1245 161V382M1312 161V382M1111 238H1379M1111 305H1379" stroke="#26383a" stroke-opacity=".72" stroke-width="8"/>
+          <path d="M1120 168H1370M1120 174H1370" stroke="#f1f5df" stroke-opacity=".38" stroke-width="3"/>
+          <path d="M1120 376H1370" stroke="#f9b965" stroke-opacity=".64" stroke-width="4"/>
+          <path d="M1110 390L1379 390" stroke="#bdc9be" stroke-opacity=".36" stroke-width="8"/>
+          <circle cx="1246" cy="214" r="40" fill="#fff1c1" opacity=".72" filter="url(#glow-wide)"/>
+          <circle cx="1246" cy="214" r="17" fill="#fff8d8"/>
+          <path d="M1118 182L1184 182M1190 182L1230 182" stroke="white" stroke-opacity=".4" stroke-width="3"/>
+        </g>
+
+        <g class="sun-rays" aria-hidden="true">
+          <path d="M1128 371L894 638H1405L1352 371Z" fill="url(#sunbeam-gradient)" opacity=".7"/>
+          <path d="M1195 375L1015 628M1274 375L1288 626M1330 375L1445 617" stroke="#ffe5ae" stroke-opacity=".15" stroke-width="3"/>
+          <path d="M1135 398L1044 548M1370 400L1413 515" stroke="#fff4d1" stroke-opacity=".23" stroke-width="2"/>
+        </g>
+
+        <g class="overhead-machinery">
+          <path d="M430 247H1500V281H430Z" fill="url(#steel-gradient)" stroke="#798789" stroke-width="3"/>
+          <path d="M443 252H1485V259H443Z" fill="#c2cbc4" opacity=".32"/>
+          <path d="M455 281V321M1474 281V321" stroke="#748285" stroke-width="12"/>
+          <path d="M455 320H1474" stroke="#11191b" stroke-width="20"/>
+          <path d="M455 316H1474" stroke="#c4a877" stroke-opacity=".8" stroke-width="3"/>
+          <path d="M482 246V224H520V246M1406 246V224H1444V246" fill="#263437" stroke="#82918e" stroke-width="4"/>
+          <path d="M505 223V183M1429 223V183" stroke="#657477" stroke-width="8"/>
+          <circle cx="505" cy="180" r="15" fill="#ffb353" opacity=".7" filter="url(#glow-small)"/>
+          <circle cx="1429" cy="180" r="15" fill="#ffb353" opacity=".7" filter="url(#glow-small)"/>
+          <path d="M500 168V150M1424 168V150" stroke="#ffd08a" stroke-width="3"/>
+        </g>
+
+        <g class="collector-lightpath" aria-hidden="true">
+          <g class="collector-beam-angle" transform="rotate(0 973 238)">
+            <path d="M977 302L722 613H1130Z" fill="url(#reflected-beam)" opacity=".72"/>
+            <path d="M977 302L805 611M991 307L1008 610" stroke="#ffe9b6" stroke-opacity=".2" stroke-width="3" filter="url(#beam-soft)"/>
+            <ellipse cx="919" cy="612" rx="116" ry="24" fill="#ff8f39" opacity=".2" filter="url(#glow-wide)"/>
+          </g>
+        </g>
+
+        <g class="collector-traveler" aria-label="Moving heliostat collector">
+          <path d="M880 278V300M1073 278V300" stroke="#92a19d" stroke-width="9"/>
+          <path d="M866 297H1088V319H866Z" fill="#202c2f" stroke="#8c9a97" stroke-width="3"/>
+          <circle cx="891" cy="322" r="9" fill="#0a1012" stroke="#c39b69" stroke-width="4"/>
+          <circle cx="1062" cy="322" r="9" fill="#0a1012" stroke="#c39b69" stroke-width="4"/>
+          <path d="M887 291L912 248H1039L1071 291Z" fill="url(#steel-gradient)" stroke="#9baaa4" stroke-width="4"/>
+          <path d="M912 248L930 223H1020L1039 248Z" fill="#29383a" stroke="#869491" stroke-width="4"/>
+          <g class="collector-mirror" transform="rotate(0 973 238)">
+            <path d="M930 227H1018L1031 245H917Z" fill="#172326" stroke="#d5d8c5" stroke-opacity=".7" stroke-width="2"/>
+            <path d="M932 230H953L961 243H923ZM958 230H983L990 243H966ZM988 230H1016L1025 243H995Z"
+              fill="url(#steel-highlight)" stroke="#e8f0df" stroke-opacity=".65" stroke-width="1.5"/>
+            <path d="M935 232H952M962 232H982M991 232H1014" stroke="#fff4ce" stroke-opacity=".72" stroke-width="2"/>
+            <path d="M930 235L954 235M961 235H984M991 235H1018" stroke="#7ed9d0" stroke-opacity=".5" stroke-width="1.5"/>
+          </g>
+          <path d="M950 248V278M1001 248V278" stroke="#91a09d" stroke-width="6"/>
+          <path d="M928 278H1028" stroke="#f3a44e" stroke-width="3"/>
+          <rect x="951" y="264" width="42" height="14" rx="2" fill="#162022" stroke="#7ed9d0" stroke-width="2"/>
+          <circle cx="973" cy="271" r="4" fill="#7ed9d0" filter="url(#glow-small)"/>
+          <path d="M869 306H1085" stroke="#f9a74e" stroke-opacity=".48" stroke-width="2"/>
+        </g>
+
+        <g class="furnace-building">
+          <path d="M73 361H460L519 420V694H73Z" fill="url(#steel-gradient)" stroke="#84908d" stroke-width="7"/>
+          <path d="M93 380H443L495 431V675H93Z" fill="#1b2629" stroke="#303e41" stroke-width="7"/>
+          <path d="M93 410H476M93 448H495M93 641H495" stroke="#718080" stroke-opacity=".65" stroke-width="7"/>
+          <path d="M112 382V669M459 408V676" stroke="#121a1c" stroke-width="24"/>
+          <path d="M119 391V666M452 417V666" stroke="#899591" stroke-opacity=".6" stroke-width="4"/>
+          <path d="M135 444H388V621H135Z" fill="#111719" stroke="#6c7876" stroke-width="8"/>
+          <path d="M154 462H369V612H154Z" fill="#321e17" stroke="#a26636" stroke-width="7"/>
+          <path d="M168 475H357V605H168Z" fill="url(#molten-gradient)" opacity=".92" filter="url(#glow-small)"/>
+          <path d="M168 475H357V519Q264 506 168 524Z" fill="#fff4ab" opacity=".76"/>
+          <path d="M160 606H371" stroke="#ffd778" stroke-width="5" filter="url(#glow-small)"/>
+          <path d="M211 462V437H312V462M210 437V424M310 437V424" fill="#2a3638" stroke="#8b9690" stroke-width="5"/>
+          <path d="M240 423V395H278V423" fill="#344144" stroke="#95a19c" stroke-width="4"/>
+          <path d="M248 395V349H270V395" fill="#303b3d" stroke="#a1aca4" stroke-width="4"/>
+          <path d="M251 358H267M251 370H267M251 382H267" stroke="#ffb24c" stroke-width="3" opacity=".85"/>
+          <path d="M102 504H135M102 536H135M388 493H467M388 527H467M388 561H467" stroke="#a67f54" stroke-width="5"/>
+          <path d="M110 496L127 503M110 528L127 535M397 485L414 492M397 519L414 526M397 553L414 560" stroke="#e6b878" stroke-opacity=".64" stroke-width="3"/>
+          <path d="M74 361H460" stroke="#c6d0c8" stroke-width="6"/>
+          <circle cx="106" cy="396" r="5" fill="#f4b35b"/>
+          <circle cx="431" cy="396" r="5" fill="#f4b35b"/>
+          <circle cx="106" cy="654" r="5" fill="#f4b35b"/>
+          <circle cx="477" cy="654" r="5" fill="#f4b35b"/>
+          <path d="M460 609L523 587V617L460 643Z" fill="#445153" stroke="#8f9c98" stroke-width="4"/>
+          <path d="M472 616L522 598" stroke="#ffbd60" stroke-width="8" filter="url(#glow-small)"/>
+        </g>
+
+        <g class="upper-platform">
+          <path d="M22 517H735V543H22Z" fill="url(#steel-gradient)" stroke="#8a9692" stroke-width="4"/>
+          <path d="M22 509H735V518H22Z" fill="#a8b2ab"/>
+          <path d="M55 474V517M88 474V517M121 474V517M154 474V517M187 474V517M220 474V517M253 474V517M286 474V517M319 474V517M352 474V517M385 474V517M418 474V517M451 474V517M484 474V517M517 474V517M550 474V517M583 474V517M616 474V517M649 474V517M682 474V517M715 474V517" stroke="#667477" stroke-width="4"/>
+          <path d="M22 476H735M22 464H735" stroke="#758385" stroke-width="6"/>
+          <path d="M22 463H735" stroke="#c0c9bf" stroke-opacity=".6" stroke-width="2"/>
+          <path d="M49 546V658M708 546V667" stroke="#566366" stroke-width="17"/>
+          <path d="M40 657H68M698 667H730" stroke="#a7b0a7" stroke-width="5"/>
+          <path d="M498 509V470H650V509" fill="#253235" stroke="#7a8989" stroke-width="5"/>
+          <path d="M515 469V450H631V469" fill="#171f21" stroke="#85918c" stroke-width="4"/>
+          <circle cx="536" cy="484" r="8" fill="#ff9f49" filter="url(#glow-small)"/>
+          <path d="M552 483H625" stroke="#d9914b" stroke-width="4"/>
+        </g>
+
+        <g class="right-platform">
+          <path d="M1003 449H1567V476H1003Z" fill="url(#steel-gradient)" stroke="#85918e" stroke-width="4"/>
+          <path d="M1003 440H1567V450H1003Z" fill="#a5afa8"/>
+          <path d="M1030 398V440M1060 398V440M1090 398V440M1120 398V440M1150 398V440M1180 398V440M1210 398V440M1240 398V440M1270 398V440M1300 398V440M1330 398V440M1360 398V440M1390 398V440M1420 398V440M1450 398V440M1480 398V440M1510 398V440M1540 398V440" stroke="#667477" stroke-width="4"/>
+          <path d="M1003 400H1567M1003 387H1567" stroke="#758385" stroke-width="6"/>
+          <path d="M1003 386H1567" stroke="#c0c9bf" stroke-opacity=".5" stroke-width="2"/>
+          <path d="M1041 477V609M1517 477V618" stroke="#566366" stroke-width="18"/>
+          <path d="M1028 607H1055M1504 617H1532" stroke="#a7b0a7" stroke-width="5"/>
+          <path d="M1260 438V414H1391V438" fill="#253235" stroke="#7a8989" stroke-width="4"/>
+          <path d="M1281 412V393H1371V412" fill="#171f21" stroke="#85918c" stroke-width="4"/>
+        </g>
+
+        <g class="pipework">
+          <path d="M560 154V338Q560 360 582 360H643V465" fill="none" stroke="#0c1315" stroke-width="33"/>
+          <path d="M560 154V338Q560 360 582 360H643V465" fill="none" stroke="#758381" stroke-width="20"/>
+          <path d="M554 194H566M554 224H566M554 254H566M554 284H566M554 314H566M630 375H656M630 407H656" stroke="#c0a174" stroke-width="4"/>
+          <path d="M688 279V434Q688 449 703 449H736V587" fill="none" stroke="#172124" stroke-width="22"/>
+          <path d="M688 279V434Q688 449 703 449H736V587" fill="none" stroke="#617173" stroke-width="12"/>
+          <path d="M1201 475V577Q1201 590 1214 590H1242V635" fill="none" stroke="#101719" stroke-width="28"/>
+          <path d="M1201 475V577Q1201 590 1214 590H1242V635" fill="none" stroke="#617173" stroke-width="16"/>
+          <path d="M735 587H758M1227 623H1258" stroke="#b8c0b7" stroke-width="5"/>
+        </g>
+
+        <g class="slag-channel">
+          <path d="M436 687H753V649H976Q1000 649 1000 673V707H1324"
+            fill="none" stroke="#101719" stroke-width="66" stroke-linejoin="round"/>
+          <path d="M436 687H753V649H976Q1000 649 1000 673V707H1324"
+            fill="none" stroke="#657071" stroke-width="50" stroke-linejoin="round"/>
+          <path d="M436 687H753V649H976Q1000 649 1000 673V707H1324"
+            fill="none" stroke="#252a28" stroke-width="33" stroke-linejoin="round"/>
+          <path class="slag-surface" d="M436 687H753V649H976Q1000 649 1000 673V707H1324"
+            fill="none" stroke="url(#molten-gradient)" stroke-width="22" stroke-linejoin="round" filter="url(#glow-small)"/>
+          <path class="slag-ripples" d="M436 687H753V649H976Q1000 649 1000 673V707H1324"
+            fill="none" stroke="#fff2a0" stroke-width="3" stroke-dasharray="8 34" stroke-linejoin="round"/>
+          <path d="M465 657V717M488 657V717M718 659V715M741 659V715M958 620V676M988 624V686M1035 680V733M1293 680V733"
+            stroke="#b2bbb1" stroke-opacity=".48" stroke-width="4"/>
+          <path d="M407 720H769M728 682H977M978 740H1352" stroke="#85918d" stroke-width="7"/>
+          <path d="M407 724H769M728 686H977M978 744H1352" stroke="#1b2223" stroke-width="7"/>
+          <path d="M437 697H751M1008 718H1314" stroke="#ffd775" stroke-opacity=".52" stroke-width="3"/>
+        </g>
+
+        <g class="floor">
+          <path d="M0 759H1600V900H0Z" fill="#101719"/>
+          <path d="M0 760H1600" stroke="#73807e" stroke-width="8"/>
+          <path d="M0 774H1600" stroke="#252f31" stroke-width="18"/>
+          <path d="M0 834H1600M0 883H1600" stroke="#344043" stroke-width="5"/>
+          <path d="M85 775V900M300 775V900M515 775V900M730 775V900M945 775V900M1160 775V900M1375 775V900M1590 775V900" stroke="#303b3d" stroke-width="4"/>
+          <path d="M35 816H190M355 864H475M827 809H1000M1260 866H1445" stroke="#75817e" stroke-opacity=".18" stroke-width="3"/>
+          <path d="M122 810L161 810M370 847L407 847M862 832L896 832M1308 841L1351 841" stroke="#ffad62" stroke-opacity=".48" stroke-width="5"/>
+          <path d="M0 759H1600" stroke="#e39c56" stroke-opacity=".3" stroke-width="2"/>
+        </g>
+
+        <g class="steam" aria-hidden="true">
+          <path d="M363 459C326 416 392 401 358 357S378 305 398 287" fill="none" stroke="#b5c4ba" stroke-opacity=".15" stroke-width="11"/>
+          <path d="M386 460C354 415 429 399 390 357S418 309 435 291" fill="none" stroke="#d5ddd0" stroke-opacity=".12" stroke-width="7"/>
+          <path d="M886 617C852 586 903 567 875 536S897 496 916 482" fill="none" stroke="#ffd2a1" stroke-opacity=".15" stroke-width="8"/>
+        </g>
+
+        <g class="sparks" aria-hidden="true">
+          <circle class="spark spark-one" cx="457" cy="661" r="3" fill="#fff0a8"/>
+          <circle class="spark spark-two" cx="492" cy="642" r="2" fill="#ff9850"/>
+          <circle class="spark spark-three" cx="703" cy="618" r="3" fill="#fff0a8"/>
+          <circle class="spark spark-four" cx="1030" cy="640" r="2" fill="#ff9850"/>
+          <circle class="spark spark-five" cx="535" cy="476" r="2" fill="#ffd67c"/>
+          <circle class="spark spark-six" cx="969" cy="606" r="2" fill="#ffcb6c"/>
+        </g>
+
+        <g class="scene-vignette">
+          <path d="M0 0H1600V900H0Z" fill="none" stroke="#030708" stroke-opacity=".6" stroke-width="100"/>
+        </g>
+      </svg>
+
+      <svg
+        class="foundry-art foundry-art-mobile"
+        viewBox="0 0 400 850"
+        preserveAspectRatio="xMidYMid slice"
+        role="img"
+        aria-label="Portrait view of the foundry, with a solar collector, active furnace, machinery, and flowing molten slag."
+      >
+        <defs>
+          <linearGradient id="mobile-wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#273638"/>
+            <stop offset=".56" stop-color="#192628"/>
+            <stop offset="1" stop-color="#0b1113"/>
+          </linearGradient>
+          <linearGradient id="mobile-metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#718082"/>
+            <stop offset=".2" stop-color="#384649"/>
+            <stop offset="1" stop-color="#182124"/>
+          </linearGradient>
+          <linearGradient id="mobile-lava" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff0a1"/>
+            <stop offset=".32" stop-color="#ffc24f"/>
+            <stop offset="1" stop-color="#de4f20"/>
+          </linearGradient>
+          <linearGradient id="mobile-sunlight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff1c2" stop-opacity=".42"/>
+            <stop offset=".7" stop-color="#ffb85c" stop-opacity=".16"/>
+            <stop offset="1" stop-color="#ff8039" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="mobile-glow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <pattern id="mobile-wall-panels" width="92" height="94" patternUnits="userSpaceOnUse">
+            <path d="M1 1H90V92H1Z" fill="none" stroke="#b4c3bd" stroke-opacity=".07" stroke-width="2"/>
+            <circle cx="8" cy="8" r="2" fill="#cad3c9" fill-opacity=".16"/>
+            <path d="M12 16H78M12 80H78" stroke="#d8e0d6" stroke-opacity=".045"/>
+          </pattern>
+        </defs>
+
+        <rect width="400" height="850" fill="url(#mobile-wall)"/>
+        <path d="M0 50H400M0 178H400M0 346H400M0 460H400M0 748H400" stroke="#94a29d" stroke-opacity=".21" stroke-width="7"/>
+        <path d="M0 57H400V746H0Z" fill="url(#mobile-wall-panels)" opacity=".78"/>
+        <path d="M12 0V740M388 0V740" stroke="#10181a" stroke-width="22"/>
+        <path d="M18 0V740M382 0V740" stroke="#86928e" stroke-opacity=".43" stroke-width="3"/>
+        <path d="M35 80L64 178M110 80L82 178M202 80L229 178M324 80L349 178M371 80L349 178" stroke="#788683" stroke-opacity=".38" stroke-width="3"/>
+        <path d="M64 80L35 178M82 80L110 178M229 80L202 178M349 80L324 178" stroke="#788683" stroke-opacity=".38" stroke-width="3"/>
+
+        <g class="mobile-sun-window">
+          <path d="M256 205H378V344H256Z" fill="#0b1416" stroke="#7c8985" stroke-width="7"/>
+          <path d="M266 215H368V335H266Z" fill="#bfd9ca" opacity=".19"/>
+          <path d="M267 216H367V333H267Z" fill="url(#mobile-sunlight)"/>
+          <circle cx="320" cy="252" r="25" fill="#fff0c2" opacity=".62" filter="url(#mobile-glow)"/>
+          <circle cx="320" cy="252" r="10" fill="#fff8dc"/>
+          <path d="M294 216V334M320 216V334M346 216V334M267 244H367M267 275H367M267 305H367" stroke="#2d4141" stroke-width="5" opacity=".88"/>
+          <path d="M268 220H366" stroke="#eff3dc" stroke-opacity=".45" stroke-width="3"/>
+        </g>
+        <g aria-hidden="true">
+          <path d="M275 338L118 526H398L348 338Z" fill="url(#mobile-sunlight)" opacity=".82"/>
+          <path d="M294 341L213 507M338 341L368 502" stroke="#fff0c7" stroke-opacity=".2" stroke-width="2"/>
+        </g>
+
+        <g class="mobile-collector-lightpath" aria-hidden="true">
+          <g class="mobile-collector-beam-angle" transform="rotate(0 203 347)">
+            <path d="M201 400L110 554H320Z" fill="url(#mobile-sunlight)" opacity=".88"/>
+            <path d="M201 400L150 547M207 401L272 547" stroke="#ffedbb" stroke-opacity=".24" stroke-width="2"/>
+            <ellipse cx="213" cy="551" rx="72" ry="14" fill="#ff923b" opacity=".25" filter="url(#mobile-glow)"/>
+          </g>
+        </g>
+
+        <g class="mobile-collector-traveler" aria-label="Moving heliostat collector">
+          <path d="M12 372H388" stroke="#11191b" stroke-width="20"/>
+          <path d="M12 368H388" stroke="#8f9c98" stroke-width="5"/>
+          <path d="M21 358H379" stroke="#e6b36d" stroke-opacity=".8" stroke-width="2"/>
+          <path d="M164 371V395M239 371V395" stroke="#9aa7a1" stroke-width="6"/>
+          <path d="M151 390H251V405H151Z" fill="#202c2e" stroke="#a4aea6" stroke-width="3"/>
+          <circle cx="166" cy="407" r="7" fill="#0a1012" stroke="#d3a268" stroke-width="3"/>
+          <circle cx="236" cy="407" r="7" fill="#0a1012" stroke="#d3a268" stroke-width="3"/>
+          <path d="M158 389L173 356H229L246 389Z" fill="url(#mobile-metal)" stroke="#9ba9a2" stroke-width="3"/>
+          <path d="M177 356L188 337H216L228 356Z" fill="#253437" stroke="#9daaa1" stroke-width="3"/>
+          <g class="mobile-collector-mirror" transform="rotate(0 203 347)">
+            <path d="M188 341H216L224 354H181Z" fill="#172326" stroke="#edf0dc" stroke-opacity=".8" stroke-width="2"/>
+            <path d="M190 343H198L202 352H185ZM200 343H208L211 352H204ZM210 343H216L221 352H213Z"
+              fill="#b5c9c0" stroke="#eff3dc" stroke-opacity=".76" stroke-width="1.2"/>
+            <path d="M191 344H197M201 344H207M211 344H215" stroke="#fff4ce" stroke-width="1.4"/>
+          </g>
+          <path d="M175 388H231" stroke="#ffac54" stroke-width="3"/>
+          <circle cx="203" cy="380" r="4" fill="#7ed9d0" filter="url(#mobile-glow)"/>
+        </g>
+
+        <g class="mobile-upper-platform">
+          <path d="M0 433H400V456H0Z" fill="url(#mobile-metal)" stroke="#9aa49c" stroke-width="4"/>
+          <path d="M0 426H400V434H0Z" fill="#b1b9ac"/>
+          <path d="M18 395V426M42 395V426M66 395V426M90 395V426M114 395V426M138 395V426M262 395V426M286 395V426M310 395V426M334 395V426M358 395V426M382 395V426" stroke="#657477" stroke-width="3"/>
+          <path d="M0 394H400M0 384H400" stroke="#788784" stroke-width="5"/>
+          <path d="M23 458V510M378 458V516" stroke="#566366" stroke-width="13"/>
+        </g>
+
+        <g class="mobile-furnace">
+          <path d="M35 489H185L205 514V661H35Z" fill="url(#mobile-metal)" stroke="#96a09a" stroke-width="5"/>
+          <path d="M49 506H176L190 522V646H49Z" fill="#172225" stroke="#415052" stroke-width="5"/>
+          <path d="M52 527H186M50 632H190" stroke="#89948e" stroke-opacity=".8" stroke-width="5"/>
+          <path d="M65 542H169V616H65Z" fill="#281914" stroke="#ae743f" stroke-width="5"/>
+          <path d="M72 550H162V612H72Z" fill="url(#mobile-lava)" filter="url(#mobile-glow)"/>
+          <path d="M73 551H162V570Q116 565 73 575Z" fill="#fff6b6" opacity=".75"/>
+          <path d="M75 617H160" stroke="#ffe17b" stroke-width="4"/>
+          <path d="M91 540V519H143V540M99 518V486H136V518" fill="#303d3e" stroke="#9aa49d" stroke-width="4"/>
+          <path d="M104 489V462H130V489M108 469H126M108 477H126" fill="#3a4848" stroke="#b29a70" stroke-width="3"/>
+          <path d="M36 558H64M36 584H64M170 550H192M170 578H192M170 606H192" stroke="#d39a56" stroke-width="4"/>
+          <circle cx="48" cy="516" r="4" fill="#ffb650"/>
+          <circle cx="176" cy="516" r="4" fill="#ffb650"/>
+          <circle cx="48" cy="638" r="4" fill="#ffb650"/>
+          <circle cx="184" cy="638" r="4" fill="#ffb650"/>
+          <path d="M180 617L213 607V629L180 642Z" fill="#546163" stroke="#9ba6a0" stroke-width="3"/>
+          <path d="M188 621L211 614" stroke="#ffbd60" stroke-width="6" filter="url(#mobile-glow)"/>
+        </g>
+
+        <g class="mobile-machinery">
+          <path d="M251 486H356V640H251Z" fill="url(#mobile-metal)" stroke="#899691" stroke-width="5"/>
+          <path d="M263 500H344V541H263Z" fill="#101719" stroke="#677572" stroke-width="4"/>
+          <circle cx="304" cy="520" r="12" fill="#253537" stroke="#a6ae9f" stroke-width="4"/>
+          <circle cx="304" cy="520" r="4" fill="#ffaf54"/>
+          <path d="M272 554H335V608H272Z" fill="#172124" stroke="#677572" stroke-width="4"/>
+          <path d="M280 564H327M280 575H327M280 586H327M280 597H327" stroke="#a6b0a5" stroke-opacity=".55" stroke-width="4"/>
+          <path d="M266 640V666M340 640V666" stroke="#72807d" stroke-width="8"/>
+          <path d="M246 476H362" stroke="#9ba7a0" stroke-width="5"/>
+          <path d="M270 475V456H336V475" fill="#253134" stroke="#818d89" stroke-width="4"/>
+          <path d="M283 454V439H323V454" fill="#182124" stroke="#9ba59d" stroke-width="3"/>
+        </g>
+
+        <g class="mobile-pipework">
+          <path d="M20 245V408Q20 420 31 420H53V484M222 269V311Q222 323 234 323H251V481M363 340V451"
+            fill="none" stroke="#101719" stroke-width="18"/>
+          <path d="M20 245V408Q20 420 31 420H53V484M222 269V311Q222 323 234 323H251V481M363 340V451"
+            fill="none" stroke="#758381" stroke-width="10"/>
+          <path d="M14 274H26M14 297H26M14 320H26M14 343H26M14 366H26M14 389H26M245 350H257M245 375H257"
+            stroke="#c4a071" stroke-width="3"/>
+          <circle cx="20" cy="244" r="10" fill="#ffb45a" opacity=".75" filter="url(#mobile-glow)"/>
+          <path d="M5 284H35M207 287H237" stroke="#b0b9ae" stroke-width="4"/>
+        </g>
+
+        <g class="mobile-slag-channel">
+          <path d="M171 674H248V651H400" fill="none" stroke="#101719" stroke-width="47" stroke-linejoin="round"/>
+          <path d="M171 674H248V651H400" fill="none" stroke="#737d78" stroke-width="35" stroke-linejoin="round"/>
+          <path d="M171 674H248V651H400" fill="none" stroke="#242a28" stroke-width="24" stroke-linejoin="round"/>
+          <path class="mobile-slag-surface" d="M171 674H248V651H400" fill="none" stroke="url(#mobile-lava)" stroke-width="15" stroke-linejoin="round" filter="url(#mobile-glow)"/>
+          <path class="mobile-slag-ripples" d="M171 674H248V651H400" fill="none" stroke="#fff0a0" stroke-width="2" stroke-dasharray="7 25"/>
+          <path d="M190 650V698M215 650V698M242 650V698M263 630V673M286 630V673M365 630V673"
+            stroke="#c0c7b8" stroke-opacity=".58" stroke-width="3"/>
+          <path d="M153 700H269M229 675H400" stroke="#89948d" stroke-width="5"/>
+          <path d="M0 735H400V850H0Z" fill="#11191b"/>
+          <path d="M0 735H400M0 749H400M0 807H400" stroke="#63706e" stroke-width="5"/>
+          <path d="M26 751V850M93 751V850M160 751V850M227 751V850M294 751V850M361 751V850"
+            stroke="#354144" stroke-width="3"/>
+          <path d="M34 784H89M261 827H316" stroke="#ffad62" stroke-opacity=".45" stroke-width="4"/>
+        </g>
+
+        <g class="mobile-steam" aria-hidden="true">
+          <path d="M168 537C144 513 184 496 161 474S178 447 190 435M186 538C170 514 204 498 183 476S203 450 213 440"
+            fill="none" stroke="#d6ddd0" stroke-opacity=".17" stroke-width="6"/>
+        </g>
+
+        <path d="M0 0H400V850H0Z" fill="none" stroke="#030708" stroke-opacity=".42" stroke-width="34"/>
+      </svg>
+
+      <div class="scene-wash" aria-hidden="true"></div>
+
+      <header class="environment-header">
+        <a class="back-link" href="index.html">
+          <span aria-hidden="true">←</span>
+          <span>COMMAND DECK</span>
+        </a>
+        <div class="environment-brand">
+          <span>CRUCIBLE HELIOSTAT</span>
+          <span class="brand-divider">/</span>
+          <strong>FOUNDRY</strong>
+        </div>
+        <div class="status-readout">
+          <span class="status-light" aria-hidden="true"></span>
+          <span>FACILITY</span>
+          <strong>OPERATIONAL</strong>
+        </div>
+      </header>
+
+      <section class="location-card" aria-label="Current location">
+        <p>INDUSTRIAL COMPLEX <span>//</span> K-17</p>
+        <h1>THE FOUNDRY</h1>
+        <span class="location-coordinate">N 37° 14' 08" &nbsp; / &nbsp; ARRAY LEVEL 03</span>
+        <p class="input-hint">
+          <span>STEER</span>
+          <kbd>A</kbd><kbd>D</kbd>
+          <kbd>←</kbd><kbd>→</kbd>
+          <i aria-hidden="true">/</i>
+          <span>TILT</span>
+          <kbd>W</kbd><kbd>S</kbd>
+          <kbd>↑</kbd><kbd>↓</kbd>
+          <i aria-hidden="true">/</i>
+          <span>MOUSE DRAG X/Y</span>
+        </p>
+      </section>
+
+      <aside class="heat-readout" aria-label="Foundry status">
+        <div class="heat-icon" aria-hidden="true">⌁</div>
+        <div><span>SMELT CORE</span><strong>1,284 <small>°C</small></strong></div>
+        <i aria-hidden="true"></i>
+        <div><span>SLAG FLOW</span><strong class="flowing-status">ACTIVE</strong></div>
+      </aside>
+
+      <footer class="environment-footer">
+        <div class="scene-legend">
+          <span><i class="legend-sun"></i> SOLAR INPUT</span>
+          <span><i class="legend-slag"></i> MOLTEN CHANNEL</span>
+        </div>
+        <div class="collector-control">
+          <span class="collector-label"><i aria-hidden="true"></i> COLLECTOR <strong id="collector-state" aria-live="polite">TRAVERSING</strong></span>
+          <button id="collector-toggle" type="button" aria-label="Pause collector movement">PAUSE COLLECTOR <span aria-hidden="true">Ⅱ</span></button>
+        </div>
+        <section class="mirror-control" aria-label="Mirror rotation control">
+          <label class="mirror-control-heading" for="mirror-angle">
+            <span>MIRROR ANGLE</span>
+            <output id="mirror-angle-value" for="mirror-angle">0°</output>
+          </label>
+          <input id="mirror-angle" type="range" min="-35" max="35" step="1" value="0" aria-label="Mirror angle">
+          <span class="environment-build">REFLECTOR ARRAY <span>05 / 05</span></span>
+        </section>
+      </footer>
+    </main>
+  </body>
+</html>

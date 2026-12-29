@@ -759,13 +759,6 @@ h1 span {
   text-align: right;
 }
 
-.dialog-copy {
-  margin-bottom: 0;
-  color: #a6b1b1;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
 @keyframes grid-drift {
   from {
     background-position: 0 0, 0 0;

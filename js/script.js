@@ -4,12 +4,10 @@ const dialogs = {
   levels: document.querySelector("#levels-dialog"),
   instructions: document.querySelector("#instructions-dialog"),
   credits: document.querySelector("#credits-dialog"),
-  launch: document.querySelector("#launch-dialog"),
 };
 
 const currentYear = document.querySelector("#current-year");
 const selectedLevelReadout = document.querySelector("#selected-level");
-const launchLevelReadout = document.querySelector("#launch-level");
 const levelSelectionStatus = document.querySelector("#level-selection-status");
 const levelOptions = [...document.querySelectorAll(".level-option")];
 const soundToggle = document.querySelector("#sound-toggle");
@@ -30,8 +28,8 @@ function openDialog(dialog) {
 }
 
 document.querySelector("#start-button").addEventListener("click", () => {
-  launchLevelReadout.textContent = `${selectedLevel.dataset.level} — ${selectedLevel.dataset.name}`;
-  openDialog(dialogs.launch);
+  const level = encodeURIComponent(selectedLevel.dataset.level);
+  window.location.href = `environment.html?level=${level}`;
 });
 
 document.querySelector("#levels-button").addEventListener("click", () => {
