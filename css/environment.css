@@ -679,6 +679,14 @@ a:focus-visible {
   color: var(--color-cyan);
 }
 
+.game-controls-heading kbd {
+  padding: 1px 3px;
+  border: 1px solid rgb(255 177 95 / 38%);
+  color: var(--color-amber);
+  font: inherit;
+  line-height: 1.2;
+}
+
 .game-controls {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
