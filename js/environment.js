@@ -45,7 +45,9 @@ const activeLevel = operationNames[requestedLevel] ? requestedLevel : "01";
 const operationName = operationNames[activeLevel];
 const isBeginnerStage = activeLevel === "01";
 const isDualCollectionStage = activeLevel === "02";
-const hasStageObjectives = isBeginnerStage || isDualCollectionStage;
+const isCoreStage = activeLevel === "03";
+const hasCollectionChallenge = isDualCollectionStage || isCoreStage;
+const hasStageObjectives = isBeginnerStage || hasCollectionChallenge;
 const energyCapacity = 100;
 const startingEnergy = isBeginnerStage ? 35 : 0;
 const generationPerReceiver = isBeginnerStage ? 7 : 5;
@@ -59,8 +61,8 @@ const slagTemperatureLimit = 1600;
 const gravityDirections = ["DOWN", "LEFT", "UP", "RIGHT"];
 const energyObjectiveTarget = 50;
 const flowHoldTarget = 15;
-const dualEnergyObjectiveTarget = 60;
-const dualInputHoldTarget = 12;
+const collectionEnergyTarget = isCoreStage ? 70 : 60;
+const collectionHoldTarget = isCoreStage ? 15 : 12;
 
 const locationTitle = document.querySelector(".location-card h1");
 const locationCoordinate = document.querySelector(".location-coordinate");
@@ -141,12 +143,14 @@ locationTitle.textContent = `THE FOUNDRY / ${operationName}`;
 locationCoordinate.textContent = `N 37° 14' 08" / ARRAY LEVEL ${activeLevel}`;
 stageBriefing.hidden = !hasStageObjectives;
 stageObjectives.hidden = !hasStageObjectives;
-if (isDualCollectionStage) {
-  objectiveHeading.textContent = "BLACK GLASS // DUAL ARRAY";
+if (hasCollectionChallenge) {
+  objectiveHeading.textContent = isCoreStage
+    ? "LAST LIGHT // CORE LOAD"
+    : "BLACK GLASS // DUAL ARRAY";
   objectiveChargeLabel.textContent = "2 RECEIVERS";
-  objectivePowerLabel.textContent = `BANK ${dualEnergyObjectiveTarget} U`;
-  objectiveFlowLabel.textContent = "DUAL HOLD";
-  objectiveHoldProgress.textContent = `0 / ${dualInputHoldTarget} SEC`;
+  objectivePowerLabel.textContent = `BANK ${collectionEnergyTarget} U`;
+  objectiveFlowLabel.textContent = isCoreStage ? "CORE HOLD" : "DUAL HOLD";
+  objectiveHoldProgress.textContent = `0 / ${collectionHoldTarget} SEC`;
 }
 
 function clamp(value, min, max) {
@@ -389,7 +393,7 @@ function updateCollectedEnergy(sceneStates, elapsedSeconds) {
         : `COLLECTING · ${chargingCount} RECEIVER${chargingCount === 1 ? "" : "S"}`
       : storedEnergy > 0
         ? "RESERVE STORED · LOAD OFF"
-        : isDualCollectionStage
+        : hasCollectionChallenge
           ? "ALIGN BEAM WITH TWO RECEIVERS"
         : "ALIGN BEAM WITH A MOVING RECEIVER";
 
@@ -405,18 +409,18 @@ function updateStageBriefing(chargingCount) {
     return;
   }
 
-  const message = isDualCollectionStage
+  const message = hasCollectionChallenge
     ? isSlagBlocked
       ? "SLAG BLOCKED. RESTORE POWER AND HOLD TWO RECEIVERS TOGETHER."
       : isLoadActive
         ? chargingCount >= 2
-          ? `DUAL INPUT LOCKED. HOLD FOR ${Math.max(0, Math.ceil(dualInputHoldTarget - stableDualInputSeconds))} MORE SEC.`
-          : "DUAL INPUT LOST. REALIGN THE BEAM WITH TWO RECEIVERS."
+          ? `${isCoreStage ? "CORE" : "DUAL"} INPUT LOCKED. HOLD FOR ${Math.max(0, Math.ceil(collectionHoldTarget - stableDualInputSeconds))} MORE SEC.`
+          : `${isCoreStage ? "CORE" : "DUAL"} INPUT LOST. REALIGN THE BEAM WITH TWO RECEIVERS.`
         : chargingCount >= 2
-          ? storedEnergy >= dualEnergyObjectiveTarget
-            ? "DUAL ARRAY LOCKED. POWER THE FURNACE TO BEGIN THE HOLD."
-            : `DUAL ARRAY LOCKED. BANK ${dualEnergyObjectiveTarget} U BEFORE POWERING.`
-          : "DUAL COLLECTION REQUIRED. ALIGN THE BEAM WITH TWO RECEIVERS AT ONCE."
+          ? storedEnergy >= collectionEnergyTarget
+            ? `${isCoreStage ? "CORE ARRAY" : "DUAL ARRAY"} LOCKED. POWER THE FURNACE TO BEGIN THE HOLD.`
+            : `${isCoreStage ? "CORE ARRAY" : "DUAL ARRAY"} LOCKED. BANK ${collectionEnergyTarget} U BEFORE POWERING.`
+          : `${isCoreStage ? "CORE" : "DUAL"} COLLECTION REQUIRED. ALIGN THE BEAM WITH TWO RECEIVERS AT ONCE.`
     : isSlagBlocked
       ? "SLAG BLOCKED. KEEP THE FURNACE POWERED UNTIL FLOW RECOVERS."
       : isLoadActive
@@ -468,7 +472,7 @@ function updateStageObjectives(elapsedSeconds, chargingCount) {
     if (chargingCount >= 2) {
       hasCollectedDual = true;
     }
-    if (storedEnergy >= dualEnergyObjectiveTarget) {
+    if (storedEnergy >= collectionEnergyTarget) {
       hasBankedDualEnergy = true;
     }
 
@@ -480,15 +484,15 @@ function updateStageObjectives(elapsedSeconds, chargingCount) {
       !isSlagBlocked &&
       currentSlagTemperature > slagWarningTemperature;
     stableDualInputSeconds = stableDualInput
-      ? Math.min(dualInputHoldTarget, stableDualInputSeconds + elapsedSeconds)
+      ? Math.min(collectionHoldTarget, stableDualInputSeconds + elapsedSeconds)
       : 0;
     objectiveStates = [
       { element: objectiveCharge, complete: hasCollectedDual },
       { element: objectivePower, complete: hasBankedDualEnergy },
-      { element: objectiveFlow, complete: stableDualInputSeconds >= dualInputHoldTarget },
+      { element: objectiveFlow, complete: stableDualInputSeconds >= collectionHoldTarget },
     ];
     holdSeconds = stableDualInputSeconds;
-    holdTarget = dualInputHoldTarget;
+    holdTarget = collectionHoldTarget;
   }
 
   const completedCount = objectiveStates.filter(({ complete }) => complete).length;
@@ -512,7 +516,7 @@ function updateStageObjectives(elapsedSeconds, chargingCount) {
   if (isBeginnerStage && displayedHoldSeconds !== lastDisplayedFlowSeconds) {
     objectiveHoldProgress.textContent = `${displayedHoldSeconds} / ${holdTarget} SEC`;
     lastDisplayedFlowSeconds = displayedHoldSeconds;
-  } else if (isDualCollectionStage && displayedHoldSeconds !== lastDisplayedDualInputSeconds) {
+  } else if (hasCollectionChallenge && displayedHoldSeconds !== lastDisplayedDualInputSeconds) {
     objectiveHoldProgress.textContent = `${displayedHoldSeconds} / ${holdTarget} SEC`;
     lastDisplayedDualInputSeconds = displayedHoldSeconds;
   }
@@ -521,9 +525,11 @@ function updateStageObjectives(elapsedSeconds, chargingCount) {
     isStageComplete = true;
     stageCompleteKicker.textContent = `OPERATION ${activeLevel} // COMPLETE`;
     stageCompleteTitle.textContent = `${operationName} COMPLETE`;
-    stageCompleteDescription.textContent = isDualCollectionStage
-      ? "Both solar receivers are synchronized and the Ashen Basin is stable."
-      : "The furnace is stable and slag is flowing. The outer foundry is secure.";
+    stageCompleteDescription.textContent = isCoreStage
+      ? "The heliostat core is synchronized and the Last Light array is stable."
+      : hasCollectionChallenge
+        ? "Both solar receivers are synchronized and the Ashen Basin is stable."
+        : "The furnace is stable and slag is flowing. The outer foundry is secure.";
     replayLevelButton.textContent = `REPLAY ${operationName}`;
     stageCompleteDialog.showModal();
   }

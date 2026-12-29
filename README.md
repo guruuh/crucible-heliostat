@@ -1,6 +1,6 @@
 # Crucible Heliostat
 
-Phases 2–14 build a futuristic industrial main menu and a detailed, animated 2D
+Phases 2–15 build a futuristic industrial main menu and a detailed, animated 2D
 foundry environment with keyboard and mouse controls, a reactive sunlight
 system, moving energy collectors, and an energy-management loop. The project
 uses plain HTML, CSS, JavaScript, and inline SVG, with no build step or package
@@ -34,7 +34,10 @@ dialog with replay and command-deck options.
 Level 02, BLACK GLASS, adds a dual-collection challenge: align two receivers
 simultaneously, bank 60 energy units, then keep the powered furnace supplied by
 both receivers for 12 seconds. Its objective tracker and completion dialog are
-specific to the selected operation; other levels retain their existing rules.
+specific to the selected operation; Level 01 keeps its original objectives.
+Level 03, LAST LIGHT, raises the bank target to 70 units and requires a
+15-second powered dual-input hold, with its own core briefing and completion
+dialog.
 
 ## Project structure
 
